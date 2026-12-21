@@ -52,6 +52,11 @@ function coverage(result){
   trainerProfilesWithBio:result.trainers.filter(t=>t.bio).length,
   trainerProfilesWithPhoto:result.trainers.filter(t=>t.avatar).length,
   trainerProfilesWithLink:result.trainers.filter(t=>t.url).length,
+  sessionsWithLinks:result.sessions.filter(s=>s.url).length,
+  sessionsWithRoom:result.sessions.filter(s=>s.room).length,
+  workshops:result.sessions.filter(s=>s.subtype==='Workshop').length,
+  workshopsWithLevel:result.sessions.filter(s=>s.subtype==='Workshop'&&s.level).length,
+  workshopsWithInterests:result.sessions.filter(s=>s.subtype==='Workshop'&&s.interests.length).length,
   generalAdmission:result.sessions.filter(s=>s.access==='General Admission').length,
   icon:result.sessions.filter(s=>s.access==='ICON').length
  };
@@ -83,8 +88,8 @@ function canonicalSession(row){
  // choose a less restrictive value.
  const original=Object.fromEntries(Object.entries(row||{}).filter(([key])=>!secretKeys.includes(cleanKey(key))&&!publishedKeys.includes(cleanKey(key))));
  return {...original,
-  session_start:field(row,'event_start','session_start','Start','Start Time'),
-  session_end:field(row,'event_end','session_end','End','End Time'),
+  session_start:field(row,'event_start','session_start','Start','Start Time','Start Date Time'),
+  session_end:field(row,'event_end','session_end','End','End Time','End Date Time'),
   session_type:field(row,'event_type','session_type','Type/Track','Type','Access'),
   session_subtype:field(row,'event_subtype','session_subtype','Sub-type'),
   secret:resolveVisibility(row,secretKeys,true),
@@ -118,37 +123,129 @@ function auditUsers(rows){
  }
  return {...shape,coverage:counts};
 }
+const textValue=value=>typeof value==='string'||typeof value==='number'?String(value).trim():'';
+const sameText=(a,b)=>textValue(a).replace(/\s+/g,' ').toLowerCase()===textValue(b).replace(/\s+/g,' ').toLowerCase();
+function filterValues(value){
+ const list=Array.isArray(value)?value:[value];
+ return [...new Set(list.flatMap(item=>textValue(typeof item==='object'&&item!==null?item.name||item.label:item).split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean)))];
+}
+function profilePhoto(value){
+ if(typeof value!=='string'||!value.trim())return '';
+ let raw=value.trim();
+ if(raw.startsWith('//'))raw='https:'+raw;
+ if(/^([a-z0-9-]+\.)*sched\.(?:co|com)\//i.test(raw))raw='https://'+raw;
+ try{
+  const url=new URL(raw,apiBase);
+  const schedHost=/(^|\.)sched\.(?:com|co)$/i.test(url.hostname);
+  if(url.protocol==='http:'&&schedHost)url.protocol='https:';
+  // Only public HTTPS image URLs; never resolve bare relative tokens or embed credentials.
+  if(url.protocol!=='https:'||url.username||url.password||(!/^https?:\/\//i.test(raw)&&!raw.startsWith('/')))return '';
+  return url.href;
+ }catch{return ''}
+}
+function photoKind(value){
+ if(!value)return 'missing';
+ if(typeof value!=='string')return 'non-string';
+ if(value.startsWith('//'))return 'protocol-relative';
+ if(/^https:\/\//i.test(value))return 'https';
+ if(/^http:\/\//i.test(value))return 'http';
+ if(value.startsWith('/'))return 'root-relative';
+ return 'other';
+}
+function indexBy(rows,selector){
+ const map=new Map(),duplicate=new Set();
+ for(const row of rows){
+  const key=textValue(selector(row));if(!key)continue;
+  if(map.has(key)){duplicate.add(key);map.delete(key)}else if(!duplicate.has(key))map.set(key,row);
+ }
+ return map;
+}
+function joinVerifiedSessions(csvRows,jsonRows,userRows){
+ if(!Array.isArray(csvRows)||!Array.isArray(jsonRows)||!Array.isArray(userRows))throw new Error('Unexpected Sched export structure');
+ const byId=indexBy(jsonRows,r=>r.id),byHash=indexBy(jsonRows,r=>r.event_key);
+ const speakerUsers=userRows.filter(r=>/\b(speaker|trainer|presenter)\b/i.test(String(r.role||'')));
+ const profileByUsername=indexBy(speakerUsers,r=>r.username);
+ const profileByName=indexBy(speakerUsers,r=>textValue(r.name).toLowerCase());
+ const profiles=speakerUsers.map(r=>({...r,avatar:profilePhoto(r.avatar)}));
+ const diagnostics={verifiedCsvPublic:0,excludedNonPublic:0,excludedVolunteer:0,unverifiedVisibility:0,unmappedAccess:0,matchedById:0,matchedByHash:0,unmatched:0,conflicts:0,duplicatePublicIds:0,
+  withAudience:0,withSubject:0,withArea:0,withCompany:0,withJsonSpeakers:0,withCsvSpeakerFallback:0,photoKinds:{}};
+ for(const r of speakerUsers){const k=photoKind(r.avatar);diagnostics.photoKinds[k]=(diagnostics.photoKinds[k]||0)+1}
+ const merged=[],seenIds=new Set();
+ for(const raw of csvRows){
+  const csv=canonicalSession(raw);
+  if(csv.session_type==='Volunteer'){diagnostics.excludedVolunteer++;continue}
+  if(csv.secret==='Y'||csv.published==='N'){diagnostics.excludedNonPublic++;continue}
+  if(csv.secret!=='N'||csv.published!=='Y'){diagnostics.unverifiedVisibility++;continue}
+  if(!['General Admission','ICON'].includes(csv.session_type)){diagnostics.unmappedAccess++;continue}
+  diagnostics.verifiedCsvPublic++;
+  const id=textValue(field(raw,'ID','session_id')),hash=textValue(field(raw,'Hashed ID','event_key','session_key'));
+  const fromId=byId.get(id),fromHash=byHash.get(hash);
+  if(fromId&&fromHash&&fromId!==fromHash){diagnostics.conflicts++;continue}
+  const json=fromId||fromHash;
+  if(!json){diagnostics.unmatched++;continue}
+  if(fromId)diagnostics.matchedById++;else diagnostics.matchedByHash++;
+  if(!sameText(csv.session_type,json.event_type)||!sameText(field(raw,'Title','Name'),json.name)||String(json.active||'').toUpperCase()==='N'){
+   diagnostics.conflicts++;continue;
+  }
+  const publicId=textValue(json.id)||id||hash;
+  if(!publicId||seenIds.has(publicId)){diagnostics.duplicatePublicIds++;continue}
+  seenIds.add(publicId);
+  const audience=filterValues(json.audience),interests=filterValues(json.geo_area),tools=filterValues(json.subject);
+  if(audience.length)diagnostics.withAudience++;
+  if(tools.length)diagnostics.withSubject++;
+  if(interests.length)diagnostics.withArea++;
+  if(json.company)diagnostics.withCompany++;
+  const refs=Array.isArray(json.speakers)?json.speakers.map(s=>{
+   const value=typeof s==='object'&&s!==null?textValue(s.username)||textValue(s.name)||textValue(s.id):textValue(s);
+   const profile=profileByUsername.get(value)||profileByName.get(value.toLowerCase());
+   if(profile)return textValue(profile.username)||textValue(profile.name);
+   // Names on a verified public session may be included without a full profile.
+   const publicName=typeof s==='object'&&s!==null?textValue(s.name):value;
+   return /\s/.test(publicName)?publicName:'';
+  }).filter(Boolean):[];
+  const csvSpeakers=field(raw,'Speakers','Speaker names');
+  const useJson=refs.length>0&&refs.length===json.speakers.length;
+  if(useJson)diagnostics.withJsonSpeakers++;
+  else if(csvSpeakers)diagnostics.withCsvSpeakerFallback++;
+  const key=hash||textValue(json.event_key);
+  const url=/^[A-Za-z0-9_-]{3,64}$/.test(key)?apiBase+'/event/'+encodeURIComponent(key):'';
+  // Deliberately project only the public fields. CSV is authoritative for visibility and access.
+  merged.push({
+   session_key:publicId,title:textValue(field(raw,'Title','Name')),session_type:csv.session_type,
+   session_subtype:csv.session_subtype||textValue(json.event_subtype),
+   session_start:json.event_start,session_end:json.event_end,
+   published:'Y',secret:'N',venue:textValue(json.venue)||textValue(field(raw,'Room or Building Name','Venue')),
+   description:json.description||field(raw,'Description'),
+   'Filter: Track':audience.length===1?audience[0]:'',
+   'Filter: Interests':interests,'Filter: Tools':tools,'Filter: Company':textValue(json.company),
+   speakers:useJson?refs:csvSpeakers,session_url:url
+  });
+ }
+ const invalid=diagnostics.unverifiedVisibility+diagnostics.unmappedAccess+diagnostics.unmatched+diagnostics.conflicts+diagnostics.duplicatePublicIds;
+ if(invalid||!merged.length)return {diagnostics,valid:false};
+ try{
+  const result=normalizeSched(merged,profiles);
+  if(result.sessions.length!==merged.length)return {diagnostics,valid:false,reason:'Some verified records have invalid dates or incomplete fields',normalized:coverage(result)};
+  return {diagnostics,valid:true,result,normalized:coverage(result)};
+ }catch{return {diagnostics,valid:false,reason:'Combined record normalization failed'}}
+}
 export async function refresh(){
- const [rawSessions,rawUsers,exportJson,exportCsv]=await Promise.allSettled([
-  request('/api/session/list',{format:'json',custom_data:'Y'}),
+ const [rawUsers,exportJson,exportCsv]=await Promise.allSettled([
   request('/api/user/list',{format:'json',fields:'id,username,name,url,about,role,avatar,company,position'}),
   request('/api/session/export',{format:'json',custom_data:'Y',strip_html:'Y'}),
   request('/api/session/export',{format:'csv',custom_data:'Y',strip_html:'Y'})
  ]);
- if(rawUsers.status!=='fulfilled')throw new Error('Sched user list request failed');
+ if(rawUsers.status!=='fulfilled'||exportJson.status!=='fulfilled'||exportCsv.status!=='fulfilled')throw new Error('One or more Sched export requests failed; no cache updated');
  const users=unwrap(rawUsers.value,['users','data','results']);
- const candidates=[['exportCsv',exportCsv],['exportJson',exportJson],['sessionList',rawSessions]];
- const schema={users:auditUsers(users)};
- const valid=[];
- for(const [label,response] of candidates){
-  if(response.status!=='fulfilled'){schema[label]={error:'Request failed or unsupported response format'};continue}
-  const rows=unwrap(response.value,['sessions','data','results']);
-  schema[label]=auditSessions(rows);
-  try{
-   const result=normalizeSched(Array.isArray(rows)?rows.map(canonicalSession):rows,users);
-   const summary=coverage(result);
-   schema[label].normalized=summary;
-   valid.push({label,result,summary});
-  }catch(e){schema[label].normalized={error:'Visibility, ticket category or date validation failed'}}
- }
- // Authentication and raw response checks are separate from publication authorization.
- // Prefer the verified export with the richest usable assessment metadata.
- valid.sort((a,b)=>(b.summary.levelsMapped+b.summary.sessionsWithInterests+b.summary.sessionsWithTools)-(a.summary.levelsMapped+a.summary.sessionsWithInterests+a.summary.sessionsWithTools)||b.summary.publicSessions-a.summary.publicSessions);
- const best=valid[0];
- if(!liveEnabled())return {validationOnly:true,validated:Boolean(best),preferredSource:best?.label||null,...(best?.summary||{}),schema};
- if(!best)throw new Error('No verified public sessions found; cache was not changed');
- await store().setJSON(cacheKey,best.result);
- return {validationOnly:false,preferredSource:best.label,...best.summary};
+ const json=unwrap(exportJson.value,['sessions','data','results']);
+ const csv=unwrap(exportCsv.value,['sessions','data','results']);
+ const joined=joinVerifiedSessions(csv,json,users);
+ const schema={users:auditUsers(users),exportCsv:auditSessions(csv),exportJson:auditSessions(json)};
+ if(!liveEnabled())return {validationOnly:true,validated:joined.valid,preferredSource:'verifiedCsv+json',...joined.normalized,join:joined.diagnostics,reason:joined.reason||null,schema};
+ if(!joined.valid)throw new Error('Public session verification or stable-ID join failed; cache was not changed');
+ if(!joined.normalized.workshopsWithLevel||!joined.normalized.workshopsWithInterests)throw new Error('No usable workshop metadata; cache was not changed');
+ await store().setJSON(cacheKey,joined.result);
+ return {validationOnly:false,preferredSource:'verifiedCsv+json',...joined.normalized};
 }
 
 export async function getCached(){
