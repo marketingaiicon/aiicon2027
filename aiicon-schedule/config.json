@@ -371,5 +371,5 @@
     "3": "Day 3 · Wed, Feb 10"
   },
   "schedUrl": "https://aiicon2027.sched.com/",
-  "liveEndpoint": ""
+  "liveEndpoint": "/.netlify/functions/aiicon-schedule"
 }
