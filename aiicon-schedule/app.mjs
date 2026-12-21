@@ -8,6 +8,27 @@ const plain=v=>esc(v);
 const levelClass={1:'beg',2:'int',3:'adv'};
 let cfg,data,opts,trainerMap,steps,step=0,questionIndex=0,answers={},state={ticket:null,level:null,goals:[],tools:[],privateBuild:false},selectedTicket=null,lunchOn=true,choices={},completed=false,plan=[],lastDialogTrigger=null,toastTimer;
 const rootPath='/build-your-schedule',trainerPath='/trainers';
+const embedded=document.documentElement.classList.contains('embed-mode')&&window.parent!==window;
+const postToHost=(type,payload={})=>window.parent.postMessage({type,...payload},window.location.origin);
+function reportFrameHeight(){
+ if(!embedded)return;
+ const main=document.querySelector('main.shell');
+ if(main)postToHost('aiicon-assessment-height',{height:main.offsetTop+main.offsetHeight+4});
+}
+function scrollToAssessment(el){
+ if(!embedded){el.scrollIntoView({block:'start'});return;}
+ reportFrameHeight();
+ postToHost('aiicon-assessment-scroll',{offset:el.getBoundingClientRect().top+window.scrollY});
+}
+if(embedded){
+ const main=document.querySelector('main.shell');
+ new ResizeObserver(reportFrameHeight).observe(main);
+ window.addEventListener('load',reportFrameHeight);
+ window.addEventListener('resize',reportFrameHeight);
+ window.addEventListener('message',e=>{if(e.origin===window.location.origin&&e.source===window.parent&&e.data?.type==='aiicon-assessment-measure')reportFrameHeight()});
+ reportFrameHeight();
+}
+
 const labels=['Your Access','Your Experience','Your Goals'];
 const ticketName=()=>cfg.tickets.find(t=>t.id===state.ticket)?.label||'';
 function notify(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
@@ -72,7 +93,7 @@ function renderWizard(keepFocus=false){
  $('wizard').innerHTML=h;restoreFocus(focus);
 }
 function toggle(list,value,max=Infinity){const i=list.indexOf(value);if(i>=0)list.splice(i,1);else if(list.length<max)list.push(value);else return false;return true}
-function showStep(){renderWizard();$('step-heading').focus({preventScroll:true});$('wizard').scrollIntoView({block:'start'});}
+function showStep(){renderWizard();$('step-heading').focus({preventScroll:true});scrollToAssessment($('wizard'));}
 function advanceExperience(){if(questionIndex<cfg.assessment.length-1)questionIndex++;else step=2;showStep()}
 $('wizard').addEventListener('change',e=>{
  if(e.target.id==='private-build')state.privateBuild=e.target.checked;
@@ -91,7 +112,7 @@ $('wizard').addEventListener('click',e=>{
  if(b.dataset.action==='next'){
   if(step===1){advanceExperience();return}
   if(step<steps.length-1){step++;if(step===1)questionIndex=0;showStep();}
-  else{completed=true;choices={};$('wizard').hidden=true;$('result').hidden=false;renderPlan();$('result-heading').focus({preventScroll:true});$('result').scrollIntoView({block:'start'});}
+  else{completed=true;choices={};$('wizard').hidden=true;$('result').hidden=false;renderPlan();$('result-heading').focus({preventScroll:true});scrollToAssessment($('result'));}
  }
 });
 function speakerNames(s){return (s.speakers||[]).map(id=>trainerMap.get(id)?.name).filter(Boolean)}
@@ -132,7 +153,7 @@ function renderPlan(keepFocus=false){
  let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for a <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the session you prefer. We’ve preselected a recommended session. Later blocks may adjust to avoid conflicts.</p>';
  const recommendation=upgradeRecommendation(data,{...state,ticket:selectedTicket||state.ticket},cfg,opts);
  const showRecommendation=recommendation&&state.ticket!==recommendation.ticket;
- if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="/#register" class="btn">Compare passes</a></div>'+(state.ticket==='GA'?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
+ if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="/#register" target="_top" class="btn">Compare passes</a></div>'+(state.ticket==='GA'?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
  if(state.ticket!==selectedTicket)h+='<div class="note">You’re previewing a different pass. Your original selection has not changed. <button class="btn small" data-action="preview-ticket" data-target="'+attr(selectedTicket)+'">Return to my selected pass</button></div>';
  if(state.ticket==='GA'&&!showRecommendation)h+='<p class="plan-access-info">'+plain(accessText)+'</p>';
  if(state.ticket==='PREMIER')h+='<div class="note gold"><strong>Premier ICON:</strong> you also get two private, 90-minute workshops. Book two Premier trainers or the same trainer twice ('+plain(cfg.premierTrainers.join(', '))+'). Scheduling details will be shared.</div>';
@@ -154,10 +175,10 @@ $('result').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-action]');if(!btn)return;const a=btn.dataset.action;
  if(a==='swap'){const day=btn.dataset.key;choices[day]=btn.dataset.target;renderPlan();const item=[...$('result').querySelectorAll('[data-session]')].find(x=>x.dataset.session===btn.dataset.target);if(item){item.tabIndex=-1;item.focus({preventScroll:true})}notify('Session swapped. Your plan has been checked for overlaps.')}
  if(a==='day1'){const target=btn.dataset.sessionTarget;choices.day1=btn.dataset.target;renderPlan();const item=[...$('result').querySelectorAll('[data-session]')].find(x=>x.dataset.session===target);if(item){item.tabIndex=-1;item.focus({preventScroll:true})}notify('Opening-day session swapped.')}
- if(a==='preview-ticket'){state.ticket=btn.dataset.target;choices={};renderPlan();$('result-heading').focus({preventScroll:true});$('result').scrollIntoView({block:'start'});}
+ if(a==='preview-ticket'){state.ticket=btn.dataset.target;choices={};renderPlan();$('result-heading').focus({preventScroll:true});scrollToAssessment($('result'));}
  if(a==='print')window.print();
  if(a==='copy'){const txt=['AI ICON 2027 — '+ticketName()+' / '+cfg.levels[state.level],...plan.map(d=>plainTextDay(d)),state.ticket==='PREMIER'?'Includes two private, 90-minute workshops with Premier trainers of your choice. Book two trainers or the same trainer twice.':'','Official schedule: '+cfg.schedUrl].filter(Boolean).join('\n\n');try{await navigator.clipboard.writeText(txt);notify('Your plan is copied.')}catch{const el=document.createElement('textarea');el.value=txt;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();const copied=document.execCommand('copy');el.remove();if(copied)notify('Your plan is copied.');else{window.prompt('Copy your schedule:',txt)}}}
- if(a==='restart'){state={ticket:null,level:null,goals:[],tools:[],privateBuild:false};selectedTicket=null;questionIndex=0;step=0;resetAnswers();lunchOn=true;choices={};completed=false;$('result').hidden=true;$('wizard').hidden=false;renderWizard();$('step-heading').focus();window.scrollTo(0,0);}
+ if(a==='restart'){state={ticket:null,level:null,goals:[],tools:[],privateBuild:false};selectedTicket=null;questionIndex=0;step=0;resetAnswers();lunchOn=true;choices={};completed=false;$('result').hidden=true;$('wizard').hidden=false;renderWizard();$('step-heading').focus({preventScroll:true});scrollToAssessment($('wizard'));}
 });
 function plainTextDay(d){return cfg.days[d.day]+'\n'+d.items.map(i=>i.open?i.block+': Open time — Digital Playground (Ballroom B)':timeRange(i.session)+' · '+i.session.room+' — '+i.session.title+(speakerNames(i.session).length?' ('+speakerNames(i.session).join(' + ')+')':'')+(i.session.url?'\n'+i.session.url:'')).join('\n')+(d.playground.length?'\nDigital Playground: '+d.playground.map(timeRange).join(', '):'')}
 const initials=n=>n.replace(/^Dr\.\s*/i,'').replace(/"[^"]*"/g,'').trim().split(/\s+/).map(x=>x.charAt(0)).filter(Boolean).filter((_,i,a)=>i===0||i===a.length-1).join('').toUpperCase();

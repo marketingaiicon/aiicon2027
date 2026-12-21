@@ -44,3 +44,15 @@ body{font-family:Satoshi,system-ui,-apple-system,"Segoe UI",sans-serif}
 .locked-option{border-left:3px solid #c9a457}
 .locked-option .lock-access{color:#826322}
 .locked-option .lock-icon{color:#a77b19}
+
+/* Embedded mode: omit the duplicate conference chrome and let the parent page size the frame. */
+html.embed-mode{scroll-behavior:auto}
+.embed-mode body{margin:0;background:var(--bg)}
+.embed-mode .top,.embed-mode .footer,.embed-mode .page-intro{display:none!important}
+.embed-mode main.shell{width:100%;min-height:0;margin:0 auto;padding:12px 14px 16px}
+.embed-mode #builder:has(#wizard:not([hidden])){max-width:760px;margin:0 auto}
+.embed-mode .notice{max-width:760px;margin:0 auto 14px;text-align:center}
+.embed-mode #builder #result{width:100%}
+.embed-mode .day:last-child{grid-column:auto}
+@media(max-width:600px){.embed-mode main.shell{padding:8px}.embed-mode .panel{padding:19px 15px}.embed-mode .notice{font-size:.78rem;margin-bottom:10px}}
+@media print{.embed-mode main.shell{padding:0}.embed-mode body{background:white}}

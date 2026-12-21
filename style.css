@@ -2378,3 +2378,11 @@ textarea.footer-input {
 [data-theme="dark"] .sponsor-logo-box img.sponsor-logo-dark { display: block; }
 .footer-social { align-items:center; flex-wrap:wrap; }
 .footer-hashtag { display:inline-block; color:#fff; font-weight:700; font-size:var(--text-sm); white-space:nowrap; }
+
+/* Inline assessment review: the same interactive builder inside the learning-path section. */
+.inline-assessment-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.inline-assessment-copy{flex:1;min-width:min(100%,290px)}
+.inline-assessment-intro .section-lede{max-width:65ch}
+.inline-assessment-intro .btn{margin-top:12px}
+.inline-assessment-frame{display:block;width:100%;height:620px;border:0;border-radius:15px;background:#f6f7f5;overflow:hidden}
+@media(max-width:600px){.inline-assessment-intro{gap:10px;margin-bottom:16px}.inline-assessment-intro .btn{margin-top:0}.inline-assessment-frame{height:690px;border-radius:10px}}

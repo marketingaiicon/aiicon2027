@@ -525,20 +525,44 @@ src="https://www.facebook.com/tr?id=839115192190237&ev=PageView&noscript=1"
   </div>
 </section>
 
-<!-- ============ SCHEDULE ASSESSMENT ============ -->
+<!-- ============ SCHEDULE ASSESSMENT (INLINE REVIEW) ============ -->
 <section id="assessment" style="background:var(--color-surface);">
-  <div class="wrap">
-    <div class="schedule-teaser reveal schedule-builder-teaser">
-      <div class="schedule-teaser-copy">
+  <div class="wrap inline-assessment-wrap">
+    <div class="inline-assessment-intro">
+      <div class="inline-assessment-copy">
         <span class="eyebrow">Not Sure Where to Start?</span>
         <h2 class="section-title" style="margin-top:.5rem;margin-bottom:var(--space-4);">Build Your Schedule</h2>
         <p class="section-lede">Find the learning track and workshops that fit your ticket, experience, and goals. Answer a few quick questions to get a personalized three-day plan.</p>
       </div>
-      <div class="schedule-teaser-actions">
-        <a href="/build-your-schedule/" class="btn btn-primary">Build My Schedule</a>
-        <a href="/trainers/" class="btn btn-outline">Meet the Trainers</a>
-      </div>
+      <a href="/trainers/" class="btn btn-outline">Meet the Trainers</a>
     </div>
+    <iframe id="schedule-builder-frame" class="inline-assessment-frame" src="/build-your-schedule/?embed=1" title="Build Your Schedule assessment" loading="lazy"></iframe>
+    <noscript><p><a href="/build-your-schedule/">Open Build Your Schedule</a></p></noscript>
+    <script>
+    (() => {
+      const frame = document.getElementById('schedule-builder-frame');
+      const origin = window.location.origin;
+      let desiredScroll = null, pending = false;
+      const flush = () => {
+        pending = false;
+        if (desiredScroll === null) return;
+        const top = frame.getBoundingClientRect().top + window.scrollY + desiredScroll;
+        desiredScroll = null;
+        window.scrollTo({top: Math.max(0, top - 105), behavior: 'instant'});
+      };
+      window.addEventListener('message', event => {
+        if (event.origin !== origin || event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
+        if (event.data.type === 'aiicon-assessment-height' && Number.isFinite(event.data.height)) {
+          frame.style.height = Math.max(300, Math.min(50000, Math.ceil(event.data.height))) + 'px';
+        }
+        if (event.data.type === 'aiicon-assessment-scroll' && Number.isFinite(event.data.offset)) {
+          desiredScroll = Math.max(0, event.data.offset);
+          if (!pending) { pending = true; requestAnimationFrame(flush); }
+        }
+      });
+      frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'aiicon-assessment-measure'},origin));
+    })();
+    </script>
   </div>
 </section>
 
