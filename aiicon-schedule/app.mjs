@@ -72,7 +72,11 @@ function renderWizard(keepFocus=false){
  $('wizard').innerHTML=h;restoreFocus(focus);
 }
 function toggle(list,value,max=Infinity){const i=list.indexOf(value);if(i>=0)list.splice(i,1);else if(list.length<max)list.push(value);else return false;return true}
-function showStep(){renderWizard();$('step-heading').focus({preventScroll:true});$('wizard').scrollIntoView({block:'start'});}
+function showStep(){
+ // Keep the viewport steady as an answer advances to the next question.
+ renderWizard();
+ $('step-heading').focus({preventScroll:true});
+}
 function advanceExperience(){if(questionIndex<cfg.assessment.length-1)questionIndex++;else step=2;showStep()}
 $('wizard').addEventListener('change',e=>{
  if(e.target.id==='private-build')state.privateBuild=e.target.checked;
