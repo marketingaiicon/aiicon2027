@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI ICON 2027 — Build Your Schedule</title>
+<meta name="description" content="Find your AI ICON learning path and build a personalized three-day plan.">
+<script>if(new URLSearchParams(location.search).get("embed")==="1"&&window.parent!==window)document.documentElement.classList.add("embed-mode");</script>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,900&display=swap" rel="stylesheet"><link rel="stylesheet" href="/aiicon-schedule/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="shell top-inner">
+    <a class="brand" href="/" aria-label="AI ICON 2027 home"><img src="/assets/logo-badge.png" alt="AI ICON 2027"><span class="brand-meta">February 8–10 · Killeen, Texas</span></a>
+    <nav aria-label="Main navigation"><a id="builder-nav" href="/build-your-schedule" class="active">Build Your Schedule</a><a id="trainers-nav" href="/trainers">Trainers</a><a class="site-link" href="/">Conference home</a></nav>
+  </div>
+</header>
+<main class="shell">
+  <div class="notice" id="source-notice" role="status">Loading session data…</div>
+  <section id="builder" aria-labelledby="builder-title">
+    <div class="page-intro"><div><h1 id="builder-title">Build Your Schedule</h1><p>Find the workshops that fit your experience, interests and goals. We’ll put together your personalized three-day plan.</p></div><div class="date-box"><span>February 8–10, 2027</span><small>Killeen Civic &amp; Conference Center</small></div></div>
+    <div class="panel" id="wizard"><p>Loading your assessment…</p></div>
+    <div id="result" hidden></div>
+  </section>
+  <section id="trainers" hidden aria-labelledby="trainers-title">
+    <div class="page-intro"><div><h1 id="trainers-title">Meet the Trainers</h1><p>Hands-on workshops led by practitioners. Click a trainer to see their bio and the classes they're teaching.</p></div></div>
+    <div class="trainer-bar"><label for="trainer-search">Find a trainer</label><input id="trainer-search" type="search" placeholder="Search by name or company" autocomplete="off"></div>
+    <div id="trainer-content"></div>
+  </section>
+</main>
+<footer class="shell footer"><span>AI ICON 2027 · Killeen Civic &amp; Conference Center</span><a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener">Official schedule on Sched</a></footer>
+<dialog id="trainer-dialog" aria-labelledby="trainer-dialog-title"><div id="trainer-dialog-content"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="/aiicon-schedule/app.mjs"></script>
+</body>
+</html>

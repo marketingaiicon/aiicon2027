@@ -2359,3 +2359,30 @@ textarea.footer-input {
    width: 20px;
    height: 20px;
  }
+/* 2027 learning path / sponsor refinements */
+.path-card h3 .path-level { display: inline; font-size: .61em; font-weight: 700; }
+.paths-added-copy { margin-bottom: var(--space-12); }
+.webinar-banner p { max-width: 68ch; }
+#partner_logos .partners-header { text-align: center; margin-bottom: var(--space-10); }
+.sponsor-tier { --sponsor-width: 160px; --sponsor-height: 88px; text-align:center; margin-top: var(--space-8); }
+.sponsor-tier--gold { --sponsor-width: 300px; --sponsor-height: 146px; }
+.sponsor-tier--silver { --sponsor-width: 220px; --sponsor-height: 108px; }
+.sponsor-tier--bronze { --sponsor-width: 160px; --sponsor-height: 88px; }
+.sponsor-tier--community { --sponsor-width: 120px; --sponsor-height: 66px; }
+.sponsor-tier-label { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; color: var(--color-text-muted); margin-bottom: var(--space-4); }
+.sponsor-tier-logos { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(1.5rem,5vw,4rem); }
+.sponsor-logo-box { width: min(var(--sponsor-width),100%); height: var(--sponsor-height); display: grid; place-items: center; }
+.sponsor-logo-box img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sponsor-logo-box img.sponsor-logo-dark { display: none; }
+[data-theme="dark"] .sponsor-logo-box img.sponsor-logo-light { display: none; }
+[data-theme="dark"] .sponsor-logo-box img.sponsor-logo-dark { display: block; }
+.footer-social { align-items:center; flex-wrap:wrap; }
+.footer-hashtag { display:inline-block; color:#fff; font-weight:700; font-size:var(--text-sm); white-space:nowrap; }
+
+/* Inline assessment review: the same interactive builder inside the learning-path section. */
+.inline-assessment-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.inline-assessment-copy{flex:1;min-width:min(100%,290px)}
+.inline-assessment-intro .section-lede{max-width:65ch}
+.inline-assessment-intro .btn{margin-top:12px}
+.inline-assessment-frame{display:block;width:100%;height:620px;border:0;border-radius:15px;background:#f6f7f5;overflow:hidden}
+@media(max-width:600px){.inline-assessment-intro{gap:10px;margin-bottom:16px}.inline-assessment-intro .btn{margin-top:0}.inline-assessment-frame{height:690px;border-radius:10px}}

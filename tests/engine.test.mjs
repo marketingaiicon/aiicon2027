@@ -1,0 +1,60 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {deriveOptions,makePlan,assessScore,assessLevel,overlap} from '../aiicon-schedule/engine.mjs';
+const c=JSON.parse(fs.readFileSync(new URL('../aiicon-schedule/config.json',import.meta.url)));
+const data=JSON.parse(fs.readFileSync(new URL('../aiicon-schedule/schedule.json',import.meta.url)));
+const opts=deriveOptions(data.sessions,c);const profile=(ticket,level,goals)=>({ticket,level,goals,tools:[]});
+const list=plan=>plan.flatMap(d=>d.items.map(i=>i.session).filter(Boolean));
+const check=plan=>{for(const d of plan){const sessions=d.items.map(i=>i.session).filter(Boolean);for(let i=0;i<sessions.length;i++)for(let j=i+1;j<sessions.length;j++)assert(!overlap(sessions[i],sessions[j]),sessions[i].title+' overlaps '+sessions[j].title)}};
+const ga=makePlan(data,profile('GA',1,['AI Video & Storytelling','Marketing & Brand Content','Sales & Client Growth']),c,opts);
+assert(list(ga).some(x=>x.title.includes('Create Your AI Clone')));assert(list(ga).some(x=>x.subtype==='Digital Readiness'));assert(!list(ga).some(x=>x.access==='ICON'||x.room==='Lone Star'));check(ga);
+const iconProfile=profile('ICON',2,['Sales & Client Growth','Workflow Automation','AI Assistants & Agents']);
+const icon=makePlan(data,iconProfile,c,opts);assert(list(icon).some(x=>x.id==='masterclass'));assert(list(icon).some(x=>x.id==='reception'));assert.equal(list(icon).filter(x=>x.subtype==='Lunch').length,2);check(icon);
+const noLunch=makePlan(data,iconProfile,c,opts,{lunchOn:false});assert(!list(noLunch).some(x=>x.subtype==='Lunch'));check(noLunch);
+const swap=makePlan(data,iconProfile,c,opts,{choices:{day1:'readiness'}});assert(list(swap).some(x=>x.id==='readiness-1'));assert(!list(swap).some(x=>x.id==='masterclass'));check(swap);
+for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3])for(const lunchOn of [true,false])for(const g of opts.interests){
+const a=profile(ticket,level,[g.id,...opts.interests.filter(i=>i.id!==g.id).slice(0,2).map(i=>i.id)]);const p=makePlan(data,a,c,opts,{lunchOn});check(p);
+for(const day of p)for(const i of day.items)for(const alt of i.alternatives||[])check(makePlan(data,a,c,opts,{lunchOn,choices:{[i.key]:alt.id}}));
+}
+assert.equal(assessLevel(0,c),1);assert.equal(assessLevel(5.9,c),1);assert.equal(assessLevel(6,c),2);assert.equal(assessLevel(10.9,c),2);assert.equal(assessLevel(11,c),3);
+assert.equal(assessScore({freq:3,how:3,fix:3,setup:3,done:c.assessment[2].o.map(x=>x[0])},c),15);
+const panel={...data.sessions[0],id:'new-panel',title:'New Panel',subtype:'Panel',interests:['New Topic']};
+const changed={...data,sessions:[...data.sessions,panel]};assert(deriveOptions(changed.sessions,c).interests.some(x=>x.label==='New Topic'));
+console.log('PASS: ticket access, skill thresholds, top-three matching, Day 1 swap, luncheon, non-overlap across 144 scenarios and alternatives, dynamic interest values.');
+const {sessionToolIds,sessionInterestIds,upgradeRecommendation}=await import('../aiicon-schedule/engine.mjs');
+const employ=data.sessions.find(s=>s.title==='Employ Your AI');
+assert(sessionToolIds(employ,c).includes('appbuild'));
+assert(sessionInterestIds(employ,c).includes('AI App Building'));
+assert(opts.interests.some(i=>i.id==='AI App Building'));
+assert(opts.tools.every(t=>!t.label.includes('RAINMAKER')));
+assert(sessionToolIds(data.sessions.find(s=>s.title.startsWith('Create Your AI Clone')),c).includes('video'));
+assert.equal(upgradeRecommendation(data,{...profile('GA',1,['AI App Building','AI Assistants & Agents','AI Strategy & Planning']),privateBuild:true},c,opts).ticket,'PREMIER');
+assert.equal(upgradeRecommendation(data,profile('GA',3,['Sales & Client Growth','Workflow Automation','AI Assistants & Agents']),c,opts)?.ticket,'ICON');
+assert.equal(upgradeRecommendation(data,profile('GA',1,['AI Video & Storytelling','Marketing & Brand Content','AI App Building']),c,opts),null);
+console.log('PASS: curated tools, AI app-building tags and grounded ticket recommendations.');
+// Locked options are display-only metadata, never scheduled items or selectable alternatives.
+const lockedIds=p=>p.flatMap(d=>[...d.otherLocked,...d.items.flatMap(i=>i.locked||[])]).map(s=>s.id);
+const expectedLocked=data.sessions.filter(s=>s.published===true&&!s.secret&&s.access==='ICON').map(s=>s.id).sort();
+const highFit=profile('GA',3,['Sales & Client Growth','Workflow Automation','AI Assistants & Agents']);
+const lowFit=profile('GA',1,['AI Video & Storytelling','Marketing & Brand Content','AI App Building']);
+for(const a of [highFit,lowFit]){
+ const p=makePlan(data,a,c,opts);
+ assert.deepEqual(lockedIds(p).sort(),expectedLocked);
+ assert(!list(p).some(s=>s.access==='ICON'));
+ for(const d of p)for(const i of d.items){assert(!(i.alternatives||[]).some(s=>s.access==='ICON'));assert(i.day1Swap?.access!=='ICON')}
+ const matches=p.flatMap(d=>[...d.otherLocked,...d.items.flatMap(i=>i.locked||[])]).filter(s=>s.profileMatch);
+ if(a.level===3)assert(matches.some(s=>s.id==='preview-9')&&matches.some(s=>s.id==='preview-22'));else assert.equal(matches.length,0);
+}
+for(const ticket of ['ICON','PREMIER'])assert.equal(lockedIds(makePlan(data,{...highFit,ticket},c,opts)).length,0);
+const extraLocked=[{...data.sessions.find(s=>s.id==='preview-9'),id:'hidden',secret:true},{...data.sessions.find(s=>s.id==='preview-9'),id:'unpublished',published:false}];
+assert.deepEqual(lockedIds(makePlan({...data,sessions:[...data.sessions,...extraLocked]},highFit,c,opts)).sort(),expectedLocked);
+const withChoices=makePlan(data,highFit,c,opts);
+for(const d of withChoices)for(const i of d.items)if(i.alternatives?.length){
+ assert.equal(i.preferredId,i.session.id);
+ const alt=i.alternatives[0];
+ const amended=makePlan(data,highFit,c,opts,{choices:{[i.key]:alt.id}});
+ const replaced=amended.find(k=>k.day===d.day).items.find(k=>k.key===i.key);
+ assert.equal(replaced.session.id,alt.id);assert.equal(replaced.preferredId,i.preferredId);
+ check(amended);
+}
+console.log('PASS: locked sessions remain display-only, recommendations respect fit and access, preferred selections persist after a swap.');
