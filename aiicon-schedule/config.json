@@ -1,0 +1,375 @@
+{
+  "tickets": [
+    {
+      "id": "GA",
+      "label": "General Admission",
+      "description": "General sessions, hands-on general admission workshops, panels and the Digital Playground.",
+      "price": "$249"
+    },
+    {
+      "id": "ICON",
+      "label": "ICON",
+      "description": "Everything in General Admission, plus exclusive Lone Star workshops and ICON events.",
+      "price": "$399"
+    },
+    {
+      "id": "PREMIER",
+      "label": "Premier ICON",
+      "description": "Everything in ICON, plus two private, 90-minute workshops with Premier trainers of your choice.",
+      "price": "$699"
+    }
+  ],
+  "levels": {
+    "1": "Beginner",
+    "2": "Intermediate",
+    "3": "Advanced"
+  },
+  "levelDescriptions": {
+    "1": "Learn the basics of automation and creative AI tools, and leave with something you've built and can use right away.",
+    "2": "Build a workflow that connects AI to a tool you already use, and save hours, not minutes.",
+    "3": "Build complete automations that connect three or more tools to AI, from start to finish."
+  },
+  "assessment": [
+    {
+      "id": "freq",
+      "q": "Have you automated any part of your work, with or without AI?",
+      "multi": false,
+      "o": [
+        [
+          0,
+          "Not yet"
+        ],
+        [
+          1,
+          "Only built-in features, like email templates, scheduled emails or reminders"
+        ],
+        [
+          2,
+          "Yes, I have connected one tool to another, like a form that fills a spreadsheet"
+        ],
+        [
+          3,
+          "Yes, I run multi-step automations across several apps"
+        ]
+      ]
+    },
+    {
+      "id": "how",
+      "q": "Have you connected an AI assistant (ChatGPT, Claude, Gemini, Copilot) to another app?",
+      "multi": false,
+      "o": [
+        [
+          0,
+          "No, I only use it in its own window"
+        ],
+        [
+          1,
+          "Yes, to one app, like Gmail or Google Drive"
+        ],
+        [
+          2,
+          "Yes, to two apps, like email and a spreadsheet or calendar"
+        ],
+        [
+          3,
+          "Yes, to three or more apps working together"
+        ]
+      ]
+    },
+    {
+      "id": "done",
+      "q": "Which of these have you used?",
+      "multi": true,
+      "o": [
+        [
+          "custom",
+          "A custom GPT, Gem, Project or assistant with my own instructions",
+          1
+        ],
+        [
+          "media",
+          "AI video, avatar or image tools",
+          1
+        ],
+        [
+          "airtable",
+          "Airtable, Notion, ClickUp or a similar database or project tool",
+          1
+        ],
+        [
+          "zap",
+          "Zapier, Make or n8n",
+          2
+        ],
+        [
+          "mcp",
+          "Connections between an AI assistant and other apps",
+          2
+        ],
+        [
+          "agent",
+          "An AI agent that takes actions for me (sends, books, updates records)",
+          2
+        ],
+        [
+          "appbuild",
+          "An app or website built using AI",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "fix",
+      "q": "Picture this workflow: a customer emails you, their details are logged, and AI drafts a reply for you to approve. Which sounds most like you?",
+      "multi": false,
+      "o": [
+        [
+          0,
+          "I'd need help understanding how that would work"
+        ],
+        [
+          1,
+          "I could build it if someone walked me through it step by step"
+        ],
+        [
+          2,
+          "I could build it myself with one or two connections"
+        ],
+        [
+          3,
+          "I could build it and add more steps on my own, like a CRM, calendar or Slack"
+        ]
+      ]
+    },
+    {
+      "id": "setup",
+      "q": "How comfortable are you setting up a new tech tool on your own?",
+      "multi": false,
+      "o": [
+        [
+          0,
+          "I usually need someone to help me"
+        ],
+        [
+          1,
+          "I can follow step-by-step instructions"
+        ],
+        [
+          2,
+          "I set up new apps and accounts on my own"
+        ],
+        [
+          3,
+          "I set up integrations, connections or API keys"
+        ]
+      ]
+    }
+  ],
+  "thresholds": {
+    "intermediate": 6,
+    "advanced": 11
+  },
+  "interests": {
+    "AI Assistants & Agents": "Building my own AI assistant or agent",
+    "Workflow Automation": "Automating email and everyday tasks",
+    "Operations & Data Systems": "Team systems, dashboards and data",
+    "Marketing & Brand Content": "Marketing and brand content",
+    "AI Video & Storytelling": "AI video, avatars and storytelling",
+    "Sales & Client Growth": "Finding clients and growing sales",
+    "AI Strategy & Planning": "AI strategy, tools and planning",
+    "AI App Building": "Building apps with AI (with or without coding)"
+  },
+  "excludedInterests": [
+    "Getting Started",
+    "Integration"
+  ],
+  "toolGroups": [
+    {
+      "id": "chatgpt",
+      "label": "ChatGPT",
+      "aliases": [
+        "chatgpt",
+        "llm of choice",
+        "llm",
+        "preferred ai assistant",
+        "ai assistant of your choice",
+        "your preferred ai assistant",
+        "chatgpt or llm of choice",
+        "chatgpt or llm",
+        "claude/chatgpt pro"
+      ]
+    },
+    {
+      "id": "claude",
+      "label": "Claude",
+      "aliases": [
+        "claude",
+        "llm of choice",
+        "llm",
+        "preferred ai assistant",
+        "ai assistant of your choice",
+        "your preferred ai assistant",
+        "chatgpt or llm of choice",
+        "chatgpt or llm",
+        "claude/chatgpt pro"
+      ]
+    },
+    {
+      "id": "google",
+      "label": "Gemini / Google Workspace",
+      "aliases": [
+        "gemini",
+        "google workspace",
+        "gmail",
+        "google drive",
+        "google sheets",
+        "google business",
+        "llm of choice",
+        "llm",
+        "preferred ai assistant",
+        "ai assistant of your choice",
+        "your preferred ai assistant",
+        "chatgpt or llm of choice",
+        "chatgpt or llm",
+        "google workspace and gemini",
+        "google workspace studio",
+        "gemini/nano banana",
+        "google sheets",
+        "sheets",
+        "google workspace (gemini",
+        "google business profile"
+      ]
+    },
+    {
+      "id": "copilot",
+      "label": "Microsoft Copilot / Microsoft 365",
+      "aliases": [
+        "copilot",
+        "microsoft copilot",
+        "microsoft 365",
+        "outlook",
+        "excel"
+      ]
+    },
+    {
+      "id": "muse",
+      "label": "Meta AI",
+      "aliases": [
+        "muse",
+        "meta ai"
+      ]
+    },
+    {
+      "id": "zapier",
+      "label": "Zapier / Make / n8n",
+      "aliases": [
+        "zapier",
+        "make",
+        "make.com",
+        "n8n"
+      ]
+    },
+    {
+      "id": "airtable",
+      "label": "Airtable / data & project tools",
+      "aliases": [
+        "airtable",
+        "notion",
+        "clickup",
+        "obsidian"
+      ]
+    },
+    {
+      "id": "video",
+      "label": "AI video & content creation",
+      "aliases": [
+        "heygen",
+        "capcut",
+        "chatcut",
+        "blotato",
+        "video tools",
+        "higgsfield/seedance",
+        "gemini/nano banana",
+        "nano banana"
+      ]
+    },
+    {
+      "id": "appbuild",
+      "label": "AI app-building tools",
+      "aliases": [
+        "apps built with ai",
+        "app building with ai",
+        "ai app building",
+        "vibe coding",
+        "lovable",
+        "bolt",
+        "replit",
+        "cursor",
+        "codex",
+        "github copilot",
+        "rainmaker app"
+      ]
+    },
+    {
+      "id": "research",
+      "label": "AI research & knowledge tools",
+      "aliases": [
+        "notebooklm",
+        "perplexity",
+        "gemini notebook"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "label": "Morning 1",
+      "start": 510,
+      "end": 629
+    },
+    {
+      "label": "Morning 2",
+      "start": 630,
+      "end": 749
+    },
+    {
+      "label": "Afternoon 1",
+      "start": 750,
+      "end": 900
+    },
+    {
+      "label": "Afternoon 2",
+      "start": 901,
+      "end": 1439
+    }
+  ],
+  "score": {
+    "levelGap": {
+      "0": 3,
+      "1": 1,
+      "2": -3,
+      "-2": 0,
+      "-1": 2
+    },
+    "interest": [
+      5,
+      3,
+      2
+    ],
+    "tool": 1.5,
+    "icon": 1,
+    "digitalReadiness": -1,
+    "options": 1.5
+  },
+  "premierTrainers": [
+    "Gibran Jones",
+    "Teri Moten",
+    "Divine Devon"
+  ],
+  "days": {
+    "1": "Day 1 · Mon, Feb 8",
+    "2": "Day 2 · Tue, Feb 9",
+    "3": "Day 3 · Wed, Feb 10"
+  },
+  "schedUrl": "https://aiicon2027.sched.com/",
+  "liveEndpoint": ""
+}

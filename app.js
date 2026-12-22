@@ -164,65 +164,6 @@
     statEls.forEach(animateCount);
   }
 
-  /* ---------- Schedule assessment ---------- */
-  var assessmentForm = document.getElementById('assessmentForm');
-  if (assessmentForm) {
-    var paths = {
-      start: {
-        tier: 'Path 1 · Beginner',
-        title: 'START',
-        desc: "Learn core AI tools and safe, practical prompting — no prior experience required."
-      },
-      apply: {
-        tier: 'Path 2 · Intermediate',
-        title: 'APPLY',
-        desc: 'Build workflows for business, operations, and education you can use Monday morning.'
-      },
-      build: {
-        tier: 'Path 3 · Advanced',
-        title: 'BUILD',
-        desc: 'Create agents, automations, and AI-enabled systems that run without you in the loop.'
-      }
-    };
-
-    assessmentForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var data = new FormData(assessmentForm);
-      var comfort = data.get('comfort');
-      var goal = data.get('goal');
-      var tier = data.get('tier');
-
-      var scores = { start: 0, apply: 0, build: 0 };
-      if (comfort && scores.hasOwnProperty(comfort)) scores[comfort] += 1;
-      if (goal && scores.hasOwnProperty(goal)) scores[goal] += 2; // goal counts more toward the recommendation
-
-      var top = 'apply';
-      var best = -1;
-      Object.keys(scores).forEach(function (key) {
-        if (scores[key] > best) {
-          best = scores[key];
-          top = key;
-        }
-      });
-
-      var chosen = paths[top];
-      document.getElementById('resultTierLabel').textContent = chosen.tier;
-      document.getElementById('resultTitle').textContent = chosen.title;
-      document.getElementById('resultDesc').textContent = chosen.desc;
-
-      var noteEl = document.getElementById('resultTierNote');
-      if (tier === 'general') {
-        noteEl.textContent = 'Heads up: Day One Masterclasses are reserved for ICON Tier and up — upgrade your ticket if you want in.';
-      } else {
-        noteEl.textContent = 'Your ticket includes Day One Masterclass access — look for it once the full schedule is confirmed.';
-      }
-
-      var resultEl = document.getElementById('assessmentResult');
-      resultEl.hidden = false;
-      resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  }
-
   /* ---------- Routed contact tabs (Attendee / Exhibitor / Sponsor / Trainer) ---------- */
   var contactTabs = document.querySelectorAll('.contact-tab[data-contact-tab]');
   var contactPanels = document.querySelectorAll('.contact-panel[data-contact-panel]');
