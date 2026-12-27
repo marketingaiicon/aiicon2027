@@ -38,11 +38,11 @@ async function main(){
   if(ticket==='ICON')await f.locator('#lunch-toggle').uncheck();
   const selected=await f.locator('#result .slot[data-session]').evaluateAll(nodes=>nodes.map(n=>n.dataset.session));
   const excluded=await f.locator('[data-session-target],.locked-option').evaluateAll(nodes=>nodes.map(n=>n.dataset.sessionTarget||n.querySelector('.n')?.textContent));
-  await f.locator('[data-action="copy"]').click();await f.locator('#toast').filter({hasText:'Your plan is copied.'}).waitFor();
+  await page.locator('#sidebar a[data-section="assessment"]').click();await page.waitForTimeout(650);await f.locator('[data-action="copy"]').click();await f.locator('#toast').filter({hasText:'Your plan is copied.'}).waitFor();
   const txt=await page.evaluate(()=>navigator.clipboard.readText());fs.writeFileSync(path.join(out,ticket+'.txt'),txt);
   assert.match(txt,/AI ICON 2027/);assert.equal((txt.match(/Digital Playground hours:/g)||[]).length,2);
-  assert.match(txt,/Ballroom B/);assert.match(txt,/Day 1/);assert.match(txt,/Day 2/);assert.match(txt,/Day 3/);
-  for(const id of selected){const s=byId.get(id);assert(s,'unknown session');assert(txt.includes(s.title),'missing '+s.title);assert(txt.includes(s.url),'missing link '+s.title)}
+  assert.match(txt,/Ballroom B/);assert.match(txt,/\n  Session link: https:\/\/[^\n]+\n\n/);assert.match(txt,/Day 1/);assert.match(txt,/Day 2/);assert.match(txt,/Day 3/);
+  for(const id of selected){const s=byId.get(id);assert(s,'unknown session');assert(txt.includes(s.title),'missing '+s.title);assert(txt.includes('  Session link: '+s.url),'missing link '+s.title)}
   for(const id of excluded){const s=byId.get(id);if(s&&!selected.includes(id))assert(!txt.includes(s.url),'unselected included '+s.title);else if(!s&&id&&!snapshot.sessions.some(x=>selected.includes(x.id)&&x.title===id))assert(!txt.includes(id),'locked included '+id)}
   if(ticket==='PREMIER')assert.match(txt,/two private, 90-minute workshops/);
   if(ticket==='ICON')assert(!/ICON Luncheon/.test(txt));
