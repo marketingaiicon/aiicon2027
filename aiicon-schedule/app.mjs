@@ -11,6 +11,7 @@ const paragraphs=v=>String(v||'').split(/\n\s*\n/).map(p=>'<p>'+plain(p.trim())+
 const levelClass={1:'beg',2:'int',3:'adv'};
 let cfg,data,opts,trainerMap,steps,step=0,questionIndex=0,answers={},state={ticket:null,level:null,goals:[],tools:[],privateBuild:false},selectedTicket=null,lunchOn=true,choices={},completed=false,plan=[],lastDialogTrigger=null,toastTimer;
 const rootPath='/build-your-schedule',trainerPath='/trainers';
+const themeHref=path=>window.AIICONTheme?.link(path)||path;
 const embedded=document.documentElement.classList.contains('embed-mode')&&window.parent!==window;
 const postToHost=(type,payload={})=>window.parent.postMessage({type,...payload},window.location.origin);
 function reportFrameHeight(){
@@ -69,7 +70,7 @@ function route(scroll=true){
  document.title=(trainers?'Meet the Trainers':'Build Your Schedule')+' | AI ICON 2027';
  if(scroll)window.scrollTo({top:0,behavior:'instant'});
 }
-for(const [id,path] of [['builder-nav',rootPath],['trainers-nav',trainerPath]])$(id).addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(location.pathname!==path)history.pushState({},'',path);route()});
+for(const [id,path] of [['builder-nav',rootPath],['trainers-nav',trainerPath]])$(id).addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(location.pathname!==path)history.pushState({},'',themeHref(path));route()});
 window.addEventListener('popstate',()=>route());
 function focusToken(){return document.activeElement?.dataset?.focus||''}
 function restoreFocus(token){if(!token)return;[...document.querySelectorAll('[data-focus]')].find(el=>el.dataset.focus===token)?.focus({preventScroll:true})}
@@ -174,7 +175,7 @@ function renderPlan(keepFocus=false){
  let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for a <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the session you prefer. We’ve preselected a recommended session. Later blocks may adjust to avoid conflicts.</p>';
  const recommendation=upgradeRecommendation(data,{...state,ticket:selectedTicket||state.ticket},cfg,opts);
  const showRecommendation=recommendation&&state.ticket!==recommendation.ticket;
- if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="/#register" target="_top" class="btn">Compare passes</a></div>'+(state.ticket==='GA'?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
+ if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="'+attr(themeHref('/#register'))+'" target="_top" class="btn">Compare passes</a></div>'+(state.ticket==='GA'?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
  if(state.ticket!==selectedTicket)h+='<div class="note">You’re previewing a different pass. Your original selection has not changed. <button class="btn small" data-action="preview-ticket" data-target="'+attr(selectedTicket)+'">Return to my selected pass</button></div>';
  if(state.ticket==='GA'&&!showRecommendation)h+='<p class="plan-access-info">'+plain(accessText)+'</p>';
  if(state.ticket==='PREMIER')h+='<div class="note gold"><strong>Premier ICON:</strong> you also get two private, 90-minute workshops. Book two Premier trainers or the same trainer twice ('+plain(cfg.premierTrainers.join(', '))+'). Scheduling details will be shared.</div>';
@@ -189,7 +190,7 @@ function renderPlan(keepFocus=false){
   if(!day.items.length)h+='<div class="empty">No sessions are currently available for this day.</div>';
   h+='</div></section>';
  }
- h+='</div><div class="legend">'+[['#187c50','Beginner'],['#245bc7','Intermediate'],['#7542b9','Advanced'],['#c99a2e','ICON & Premier ICON'],['#6b7280','Open to all']].map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the sessions you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview session links and Digital Playground hours are pending confirmation.':'')+'</p>';
+ h+='</div><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the sessions you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview session links and Digital Playground hours are pending confirmation.':'')+'</p>';
  $('result').innerHTML=h;restoreFocus(focus);
 }
 $('result').addEventListener('change',e=>{if(e.target.id==='lunch-toggle'){lunchOn=e.target.checked;choices={...choices,day1:choices.day1};for(const k of Object.keys(choices))if(k!=='day1')delete choices[k];renderPlan(true)}});
@@ -233,7 +234,7 @@ function openTrainer(id){
  const first=t.name.replace(/^Dr\.\s*/i,'').split(' ')[0];
  let h='<button class="close" type="button" aria-label="Close trainer profile">×</button><div class="trainer-profile-main">'+avatar(t)+'<div class="trainer-profile-copy"><div class="trainer-identity"><div class="trainer-name-row"><h2 id="trainer-dialog-title">'+plain(t.name)+'</h2>'+profileIcon(t)+'</div>'+(t.position?'<p class="trainer-role">'+plain(t.position)+'</p>':'')+(t.company?'<p class="trainer-company">'+plain(t.company)+'</p>':'')+(premiere(t)?'<span class="trainer-premier">Premier trainer</span>':'')+'</div><div class="bio trainer-bio">'+paragraphs(t.bio||'Bio coming soon.')+'</div></div></div>';
  h+='<section class="trainer-sessions" aria-labelledby="trainer-sessions-title"><div class="trainer-sessions-heading"><h3 id="trainer-sessions-title">Sessions with '+plain(first)+'</h3><span>'+ss.length+' '+(ss.length===1?'session':'sessions')+'</span></div>'+ss.map(s=>trainerSession(s,id)).join('')+'</section>';
- h+='<div class="trainer-schedule-panel"><p>Find the workshops that fit your goals, experience, and ticket.</p><a class="schedule-return-pill" href="/#assessment" target="_top">Build My Schedule</a></div>';
+ h+='<div class="trainer-schedule-panel"><p>Find the workshops that fit your goals, experience, and ticket.</p><a class="schedule-return-pill" href="'+attr(themeHref('/#assessment'))+'" target="_top">Build My Schedule</a></div>';
  $('trainer-dialog-content').innerHTML=h;applyAvatars($('trainer-dialog-content'));$('trainer-dialog').showModal();$('trainer-dialog').scrollTop=0;$('trainer-dialog-content').querySelector('.close').focus({preventScroll:true});
 }
 $('trainer-dialog').addEventListener('click',e=>{if(e.target===$('trainer-dialog')||e.target.closest('.close'))$('trainer-dialog').close()});

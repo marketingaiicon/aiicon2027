@@ -1,46 +1,6 @@
 (function () {
   'use strict';
 
-  /* ---------- Light/dark mode toggle ----------
-     No browser storage persistence is used (it is unavailable in the
-     sandboxed preview and is avoided site-wide). The theme follows the
-     visitor's system preference on load and can be toggled for the
-     current page view via the header button. */
-  var themeToggle = document.getElementById('themeToggle');
-  var htmlEl = document.documentElement;
-  var userChoseTheme = false;
-
-  function applyThemeUI(theme) {
-    if (!themeToggle) return;
-    var isDark = theme === 'dark';
-    themeToggle.setAttribute('aria-pressed', String(isDark));
-    themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-  }
-
-  var currentTheme = htmlEl.getAttribute('data-theme') || 'light';
-  applyThemeUI(currentTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      currentTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      htmlEl.setAttribute('data-theme', currentTheme);
-      userChoseTheme = true;
-      applyThemeUI(currentTheme);
-    });
-  }
-
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var mqHandler = function (e) {
-      if (userChoseTheme) return; // user has an explicit choice this session, stop following system
-      var next = e.matches ? 'dark' : 'light';
-      htmlEl.setAttribute('data-theme', next);
-      applyThemeUI(next);
-    };
-    if (mq.addEventListener) mq.addEventListener('change', mqHandler);
-    else if (mq.addListener) mq.addListener(mqHandler);
-  }
-
   /* ---------- Sticky header: always visible while scrolling ---------- */
   var header = document.getElementById('site-header');
   window.addEventListener(

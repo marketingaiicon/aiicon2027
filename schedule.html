@@ -13,18 +13,10 @@
 <link rel="preconnect" href="https://api.fontshare.com" />
 <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,500&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
 
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme-colors.css" />
 <link rel="stylesheet" href="./base.css" />
 <link rel="stylesheet" href="./style.css" />
-<script>
-(function () {
-  try {
-    var theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'light');
-  }
-})();
-</script>
 
 <script type="application/ld+json">
 {

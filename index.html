@@ -15,18 +15,10 @@
 <link rel="preconnect" href="https://api.fontshare.com" />
 <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,500&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
 
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme-colors.css" />
 <link rel="stylesheet" href="./base.css" />
 <link rel="stylesheet" href="./style.css" />
-<script>
-(function () {
-  try {
-    var theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'light');
-  }
-})();
-</script>
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6T12J4WY8X"></script>
@@ -560,7 +552,15 @@ src="https://www.facebook.com/tr?id=839115192190237&ev=PageView&noscript=1"
           if (!pending) { pending = true; requestAnimationFrame(flush); }
         }
       });
-      frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'aiicon-assessment-measure'},origin));
+      const syncTheme = () => frame.contentWindow?.postMessage({
+        type: 'aiicon-assessment-theme',
+        theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+      }, origin);
+      new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+      frame.addEventListener('load', () => {
+        syncTheme();
+        frame.contentWindow.postMessage({type:'aiicon-assessment-measure'},origin);
+      });
     })();
     </script>
   </div>
