@@ -110,3 +110,12 @@ html.embed-mode{scroll-behavior:auto}
  .trainer-session{grid-template-columns:minmax(0,1fr);gap:5px;padding:15px 0}
  .trainer-session-link{width:max-content;padding:8px 0}
 }
+
+
+/* Reciprocal navigation to the embedded assessment; match the homepage outline pill. */
+#trainers .page-intro{align-items:flex-start;flex-wrap:wrap;gap:16px 24px}
+#trainers .page-intro>div{flex:1 1 280px;min-width:0}
+.schedule-return-pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:16px 32px;border:1.5px solid #00a83f;border-radius:9999px;color:var(--navy);background:transparent;text-decoration:none;font-size:clamp(.875rem,.8rem + .35vw,1rem);font-weight:700;line-height:1.2;white-space:nowrap;flex:none}
+.schedule-return-pill:hover{border-color:var(--navy);background:#f5f6f5}
+.trainer-profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+@media(max-width:720px){#trainers .page-intro{gap:13px}.schedule-return-pill{padding:12px 24px}.trainer-profile-actions{margin-top:18px}}
