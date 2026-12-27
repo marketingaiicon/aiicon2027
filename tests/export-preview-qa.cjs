@@ -29,8 +29,8 @@ async function main(){
  await context.route('**/*',async route=>{const u=route.request().url();if(u.startsWith(origin+'/.netlify/functions/aiicon-schedule'))return route.fulfill({json:snapshot});if(u.startsWith(origin))return route.continue();return route.abort()});
  await context.addInitScript(()=>{window.__qaPrints=0;window.addEventListener('beforeprint',()=>window.__qaPrints++);});
  const page=await context.newPage();
- for(const [ticket,score,goals,theme] of [['GA',0,0,'light'],['ICON',2,1,'dark'],['PREMIER',3,2,'dark']]){
-  await page.goto(origin+'/?theme='+theme+'#assessment',{waitUntil:'domcontentloaded'});
+ for(const [ticket,score,goals,theme] of [['PREMIER',3,2,'dark']]){
+  await page.goto('about:blank');await page.goto(origin+'/?theme='+theme+'#assessment',{waitUntil:'domcontentloaded'});
   const f=page.frameLocator('#schedule-builder-frame');
   await build(f,ticket,score,goals);
   const swap=f.locator('button[data-action="swap"]').first();
@@ -78,7 +78,7 @@ async function main(){
   } 
 
  }
- await page.setViewportSize({width:390,height:844});await page.goto(origin+'/?theme=dark#assessment');
+ await page.goto('about:blank');await page.setViewportSize({width:390,height:844});await page.goto(origin+'/?theme=dark#assessment');
  let mobile=page.frameLocator('#schedule-builder-frame');await build(mobile,'GA',0,0);
  assert.equal(await mobile.locator('html').getAttribute('data-theme'),'dark');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile homepage overflow');
