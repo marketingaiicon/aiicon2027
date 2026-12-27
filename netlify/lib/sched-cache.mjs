@@ -137,8 +137,7 @@ function profilePhoto(value){
  if(/^([a-z0-9-]+\.)*sched\.(?:co|com)\//i.test(raw))raw='https://'+raw;
  try{
   const url=new URL(raw,apiBase);
-  const schedHost=/(^|\.)sched\.(?:com|co)$/i.test(url.hostname);
-  if(url.protocol==='http:'&&schedHost)url.protocol='https:';
+  if(url.protocol==='http:')url.protocol='https:';
   // Only public HTTPS image URLs; never resolve bare relative tokens or embed credentials.
   if(url.protocol!=='https:'||url.username||url.password||(!/^https?:\/\//i.test(raw)&&!raw.startsWith('/')))return '';
   return url.href;
@@ -161,19 +160,36 @@ function indexBy(rows,selector){
  }
  return map;
 }
+// Resolve the two export schemas to an unambiguous event fingerprint. Normalization here
+// is only for matching timestamps; authorization always comes from the explicit CSV flags.
+function identity(raw){
+ const row=canonicalSession(raw);
+ const title=textValue(field(raw,'Title','Name','Session name'));
+ const room=textValue(field(raw,'Room or Building Name','Venue','Room','Location'));
+ try{
+  const s=normalizeSched([{title,session_type:row.session_type,session_start:row.session_start,session_end:row.session_end,published:'Y',secret:'N'}],[]).sessions[0];
+  const titleKey= comparisonText(title);
+  if(!titleKey)return null;
+  const timeKey=JSON.stringify([titleKey,s.day,s.start,s.end]);
+  return {titleKey,timeKey,key:JSON.stringify([titleKey,s.day,s.start,s.end,comparisonText(s.access)]),room:comparisonText(room)};
+ }catch{return null}
+}
 function joinVerifiedSessions(csvRows,jsonRows,userRows){
  if(!Array.isArray(csvRows)||!Array.isArray(jsonRows)||!Array.isArray(userRows))throw new Error('Unexpected Sched export structure');
  const byId=indexBy(jsonRows,r=>r.id),byHash=indexBy(jsonRows,r=>r.event_key);
+ const identities=new Map(jsonRows.map(row=>[row,identity(row)]));
+ const byIdentity=indexBy(jsonRows,r=>identities.get(r)?.key);
+ const csvIdentities=new Map(csvRows.map(row=>[row,identity(row)]));
+ const uniqueCsvIdentity=indexBy(csvRows,r=>csvIdentities.get(r)?.key);
  const speakerUsers=userRows.filter(r=>/\b(speaker|trainer|presenter)\b/i.test(String(r.role||'')));
- const profileByUsername=indexBy(speakerUsers,r=>r.username);
- const profileByName=indexBy(speakerUsers,r=>textValue(r.name).toLowerCase());
  const profiles=speakerUsers.map(r=>({...r,avatar:profilePhoto(r.avatar)}));
- const diagnostics={verifiedCsvPublic:0,excludedNonPublic:0,excludedVolunteer:0,unverifiedVisibility:0,unmappedAccess:0,matchedById:0,matchedByHash:0,unmatched:0,conflicts:0,duplicatePublicIds:0,
-  idHashConflicts:0,accessConflicts:0,titleConflicts:0,publicationConflicts:0,missingCsvId:0,missingCsvHash:0,missingJsonId:0,missingJsonHash:0,normalizedCount:0,withAudience:0,withSubject:0,withArea:0,withCompany:0,withJsonSpeakers:0,withCsvSpeakerFallback:0,photoKinds:{}};
+ const diagnostics={verifiedCsvPublic:0,excludedNonPublic:0,excludedVolunteer:0,unverifiedVisibility:0,unmappedAccess:0,matchedById:0,matchedByHash:0,matchedByComposite:0,unmatched:0,unmatchedWorkshops:0,conflicts:0,duplicatePublicIds:0,
+  idHashConflicts:0,accessConflicts:0,titleConflicts:0,publicationConflicts:0,roomConflicts:0,timeConflicts:0,missingCsvIdentity:0,missingJsonIdentity:0,matchingTitle:0,matchingTitleAndTime:0,missingCsvId:0,missingCsvHash:0,missingJsonId:0,missingJsonHash:0,normalizedCount:0,withAudience:0,withSubject:0,withArea:0,withCompany:0,photoKinds:{}};
  for(const r of speakerUsers){const k=photoKind(r.avatar);diagnostics.photoKinds[k]=(diagnostics.photoKinds[k]||0)+1}
- const merged=[],seenIds=new Set();
+ const merged=[],seenIds=new Set(),usedJson=new Set();
  diagnostics.missingJsonId=jsonRows.filter(r=>!textValue(r.id)).length;
  diagnostics.missingJsonHash=jsonRows.filter(r=>!textValue(r.event_key)).length;
+ diagnostics.missingJsonIdentity=jsonRows.filter(r=>!identities.get(r)).length;
  for(const raw of csvRows){
   const csv=canonicalSession(raw);
   if(csv.session_type==='Volunteer'){diagnostics.excludedVolunteer++;continue}
@@ -182,77 +198,94 @@ function joinVerifiedSessions(csvRows,jsonRows,userRows){
   if(!['General Admission','ICON'].includes(csv.session_type)){diagnostics.unmappedAccess++;continue}
   diagnostics.verifiedCsvPublic++;
   const id=textValue(field(raw,'ID','session_id')),hash=textValue(field(raw,'Hashed ID','event_key','session_key'));
-  const fromId=byId.get(id),fromHash=byHash.get(hash);
+  const publicId=hash||id;
   if(!id)diagnostics.missingCsvId++;
   if(!hash)diagnostics.missingCsvHash++;
-  if(fromId&&fromHash&&fromId!==fromHash){diagnostics.conflicts++;diagnostics.idHashConflicts++;continue}
-  const json=fromId||fromHash;
-  if(!json){diagnostics.unmatched++;continue}
-  if(fromId)diagnostics.matchedById++;else diagnostics.matchedByHash++;
-  const accessConflict=!sameText(csv.session_type,json.event_type),titleConflict=!sameText(field(raw,'Title','Name'),json.name),publicationConflict=resolveVisibility(json,publishedKeys,false)==='N';
-  if(accessConflict||titleConflict||publicationConflict){
-   diagnostics.conflicts++;if(accessConflict)diagnostics.accessConflicts++;if(titleConflict)diagnostics.titleConflicts++;if(publicationConflict)diagnostics.publicationConflicts++;continue;
-  }
-  const publicId=textValue(json.id)||id||hash;
   if(!publicId||seenIds.has(publicId)){diagnostics.duplicatePublicIds++;continue}
   seenIds.add(publicId);
-  const audience=filterValues(json.audience),interests=filterValues(json.geo_area),tools=filterValues(json.subject);
+  const csvIdentity=csvIdentities.get(raw);
+  const titleKey=comparisonText(field(raw,'Title','Name'));
+  if(!csvIdentity)diagnostics.missingCsvIdentity++;
+  if(jsonRows.some(r=>comparisonText(r.name)===titleKey))diagnostics.matchingTitle++;
+  if(csvIdentity&&jsonRows.some(r=>identities.get(r)?.timeKey===csvIdentity.timeKey))diagnostics.matchingTitleAndTime++;
+  const fromId=byId.get(id),fromHash=byHash.get(hash);
+  let json=fromId||fromHash,method=fromId?'Id':fromHash?'Hash':'Composite';
+  if(fromId&&fromHash&&fromId!==fromHash){diagnostics.conflicts++;diagnostics.idHashConflicts++;json=null}
+  if(!json&&csvIdentity&&uniqueCsvIdentity.get(csvIdentity.key)===raw){
+   json=byIdentity.get(csvIdentity.key);method='Composite';
+  }
+  if(json){
+   const other=identities.get(json);
+   const accessConflict=!sameText(csv.session_type,json.event_type);
+   const titleConflict=!sameText(field(raw,'Title','Name'),json.name);
+   const publicationConflict=resolveVisibility(json,publishedKeys,false)==='N'||resolveVisibility(json,secretKeys,true)==='Y';
+   const timeConflict=!csvIdentity||!other||csvIdentity.timeKey!==other.timeKey;
+   const roomConflict=Boolean(csvIdentity?.room&&other?.room&&csvIdentity.room!==other.room);
+   if(accessConflict||titleConflict||publicationConflict||timeConflict||roomConflict||usedJson.has(json)){
+    diagnostics.conflicts++;
+    if(accessConflict)diagnostics.accessConflicts++;
+    if(titleConflict)diagnostics.titleConflicts++;
+    if(publicationConflict)diagnostics.publicationConflicts++;
+    if(timeConflict)diagnostics.timeConflicts++;
+    if(roomConflict)diagnostics.roomConflicts++;
+    json=null;
+   }else{usedJson.add(json);diagnostics['matchedBy'+method]++}
+  }
+  if(!json){diagnostics.unmatched++;if(comparisonText(csv.session_subtype)==='workshop')diagnostics.unmatchedWorkshops++}
+  const audience=filterValues(json?.audience),interests=filterValues(json?.geo_area),tools=filterValues(json?.subject);
   if(audience.length)diagnostics.withAudience++;
   if(tools.length)diagnostics.withSubject++;
   if(interests.length)diagnostics.withArea++;
-  if(json.company)diagnostics.withCompany++;
-  const refs=Array.isArray(json.speakers)?json.speakers.map(s=>{
-   const value=typeof s==='object'&&s!==null?textValue(s.username)||textValue(s.name)||textValue(s.id):textValue(s);
-   const profile=profileByUsername.get(value)||profileByName.get(value.toLowerCase());
-   if(profile)return textValue(profile.username)||textValue(profile.name);
-   // Names on a verified public session may be included without a full profile.
-   const publicName=typeof s==='object'&&s!==null?textValue(s.name):value;
-   return /\s/.test(publicName)?publicName:'';
-  }).filter(Boolean):[];
-  const csvSpeakers=field(raw,'Speakers','Speaker names');
-  const useJson=refs.length>0&&refs.length===json.speakers.length;
-  if(useJson)diagnostics.withJsonSpeakers++;
-  else if(csvSpeakers)diagnostics.withCsvSpeakerFallback++;
-  const key=hash||textValue(json.event_key);
-  const url=/^[A-Za-z0-9_-]{3,64}$/.test(key)?apiBase+'/event/'+encodeURIComponent(key):'';
-  // Deliberately project only the public fields. CSV is authoritative for visibility and access.
+  if(json?.company)diagnostics.withCompany++;
+  const url=/^[A-Za-z0-9_-]{3,64}$/.test(hash)?apiBase+'/event/'+encodeURIComponent(hash):'';
+  // CSV is authoritative for all public content. JSON enriches ONLY the public filter
+  // metadata after an unambiguous identity match; never copy descriptions or speakers.
   merged.push({
    session_key:publicId,title:textValue(field(raw,'Title','Name')),session_type:csv.session_type,
-   session_subtype:csv.session_subtype||textValue(json.event_subtype),
-   session_start:json.event_start,session_end:json.event_end,
-   published:'Y',secret:'N',venue:textValue(json.venue)||textValue(field(raw,'Room or Building Name','Venue')),
-   description:json.description||field(raw,'Description'),
+   session_subtype:csv.session_subtype,session_start:csv.session_start,session_end:csv.session_end,
+   published:'Y',secret:'N',venue:textValue(field(raw,'Room or Building Name','Venue','Room','Location')),
+   description:field(raw,'Description'),
    'Filter: Track':audience.length===1?audience[0]:'',
-   'Filter: Interests':interests,'Filter: Tools':tools,'Filter: Company':textValue(json.company),
-   speakers:useJson?refs:csvSpeakers,session_url:url
+   'Filter: Interests':interests,'Filter: Tools':tools,'Filter: Company':textValue(json?.company),
+   speakers:field(raw,'Speakers','Speaker names'),session_url:url
   });
  }
- const invalid=diagnostics.unverifiedVisibility+diagnostics.unmappedAccess+diagnostics.unmatched+diagnostics.conflicts+diagnostics.duplicatePublicIds;
- if(invalid||!merged.length)return {diagnostics,valid:false};
+ const invalid=diagnostics.unverifiedVisibility+diagnostics.unmappedAccess+diagnostics.conflicts+diagnostics.duplicatePublicIds+diagnostics.missingCsvIdentity;
+ if(invalid||!merged.length)return {diagnostics,valid:false,reason:'CSV visibility, identity or conflicting record check failed'};
  try{
-  const result=normalizeSched(merged,profiles);
+  const result=normalizeSched(merged,profiles,{source:'csv'});
+  result.source='sched';
   diagnostics.normalizedCount=result.sessions.length;
   if(result.sessions.length!==merged.length)return {diagnostics,valid:false,reason:'Some verified records have invalid dates or incomplete fields',normalized:coverage(result)};
   return {diagnostics,valid:true,result,normalized:coverage(result)};
  }catch{return {diagnostics,valid:false,reason:'Combined record normalization failed'}}
 }
 export async function refresh(){
- const [rawUsers,exportJson,exportCsv]=await Promise.allSettled([
+ const [rawUsers,exportJson,exportCsv,listJson]=await Promise.allSettled([
   request('/api/user/list',{format:'json',fields:'id,username,name,url,about,role,avatar,company,position'}),
   request('/api/session/export',{format:'json',custom_data:'Y',strip_html:'Y'}),
-  request('/api/session/export',{format:'csv',custom_data:'Y',strip_html:'Y'})
+  request('/api/session/export',{format:'csv',custom_data:'Y',strip_html:'Y'}),
+  request('/api/session/list',{format:'json',custom_data:'Y'})
  ]);
- if(rawUsers.status!=='fulfilled'||exportJson.status!=='fulfilled'||exportCsv.status!=='fulfilled')throw new Error('One or more Sched export requests failed; no cache updated');
+ if(rawUsers.status!=='fulfilled'||exportCsv.status!=='fulfilled')throw new Error('Required Sched export requests failed; no cache updated');
  const users=unwrap(rawUsers.value,['users','data','results']);
- const json=unwrap(exportJson.value,['sessions','data','results']);
  const csv=unwrap(exportCsv.value,['sessions','data','results']);
- const joined=joinVerifiedSessions(csv,json,users);
- const schema={users:auditUsers(users),exportCsv:auditSessions(csv),exportJson:auditSessions(json)};
- if(!liveEnabled())return {validationOnly:true,validated:joined.valid,preferredSource:'verifiedCsv+json',...joined.normalized,join:joined.diagnostics,reason:joined.reason||null,schema};
- if(!joined.valid)throw new Error('Public session verification or stable-ID join failed; cache was not changed. Diagnostics: '+JSON.stringify({join:joined.diagnostics,reason:joined.reason||null,coverage:joined.normalized||null}));
- if(!joined.normalized.workshopsWithLevel||!joined.normalized.workshopsWithInterests)throw new Error('No usable workshop metadata; cache was not changed. Diagnostics: '+JSON.stringify({join:joined.diagnostics,coverage:joined.normalized}));
- await store().setJSON(cacheKey,joined.result);
- return {validationOnly:false,preferredSource:'verifiedCsv+json',...joined.normalized};
+ const candidates=[];
+ for(const [label,response] of [['exportJson',exportJson],['sessionList',listJson]]){
+  if(response.status!=='fulfilled')continue;
+  const rows=unwrap(response.value,['sessions','data','results']);
+  if(!Array.isArray(rows))continue;
+  candidates.push({label,...joinVerifiedSessions(csv,rows,users)});
+ }
+ const usable=candidates.filter(c=>c.valid&&c.normalized?.workshopsWithLevel&&c.normalized?.workshopsWithInterests);
+ const quality=c=>(c.normalized?.workshopsWithLevel||0)*4+(c.normalized?.workshopsWithInterests||0)*2+(c.normalized?.sessionsWithTools||0);
+ usable.sort((a,b)=>quality(b)-quality(a));
+ const best=usable[0];
+ const checks=candidates.map(c=>({source:c.label,validated:c.valid,join:c.diagnostics,reason:c.reason||null,coverage:c.normalized||null}));
+ if(!liveEnabled())return {validationOnly:true,validated:Boolean(best),preferredSource:best?'verifiedCsv+'+best.label:null,...best?.normalized,checks};
+ if(!best)throw new Error('Public session or workshop metadata verification failed; cache was not changed. Diagnostics: '+JSON.stringify(checks));
+ await store().setJSON(cacheKey,best.result);
+ return {validationOnly:false,preferredSource:'verifiedCsv+'+best.label,...best.normalized,join:best.diagnostics};
 }
 
 export async function getCached(){
