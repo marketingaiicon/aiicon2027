@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const base='https://6b3154ba2138163205ab276e--aiicon2027.netlify.app';
+const candidateCSS="\n/* Keep the logo and all header actions inside compact phone viewports. */\n@media (max-width: 375px) {\n  .wrap.header-inner {\n    width: calc(100% - 20px);\n    gap: 8px;\n  }\n  .header-inner .logo-badge-img {\n    height: 28px;\n    padding-inline: 4px;\n  }\n}\n";
 const browser=await chromium.launch({headless:true});
 const results=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -18,10 +19,18 @@ async function audit(viewport,ticket,level){
  };
  try{
   await page.goto(base+'/#assessment',{waitUntil:'domcontentloaded',timeout:45000});
+  await page.addStyleTag({content:candidateCSS});
   const f=page.frameLocator('#schedule-builder-frame');
   await f.locator('#wizard button[data-type=ticket]').first().waitFor({state:'visible',timeout:30000});
   assert.match(await f.locator('#source-notice').innerText(),/Sched schedule data/);
   await inspect('ticket');
+  const header=await page.locator('#navToggle').evaluate(e=>({right:e.getBoundingClientRect().right,width:document.documentElement.clientWidth,visible:getComputedStyle(e).display!=='none'}));
+  assert(header.visible&&header.right<=header.width+1,'Mobile menu control exceeds viewport');
+  await page.locator('#navToggle').tap({timeout:10000});
+  assert.equal(await page.locator('#navToggle').getAttribute('aria-expanded'),'true');
+  await page.locator('#navToggle').tap({timeout:10000});
+  assert.equal(await page.locator('#navToggle').getAttribute('aria-expanded'),'false');
+  result.header=header;
   const tap=async loc=>{
    result.steps.push((await loc.innerText()).slice(0,80));
    await loc.scrollIntoViewIfNeeded();
@@ -83,7 +92,7 @@ async function audit(viewport,ticket,level){
  finally{console.log(JSON.stringify(result));results.push(result);await context.close();}
 }
 try{
- await audit({width:320,height:667},'GA',1);
+ await Promise.all([audit({width:320,height:667},'GA',1),audit({width:360,height:780},'ICON',2),audit({width:390,height:844},'ICON',2),audit({width:430,height:932},'PREMIER',3)]);
  console.log('MOBILE QA:',results.map(x=>({width:x.width,ticket:x.ticket,level:x.level,issues:x.issues})));
  if(results.some(x=>x.issues.length))process.exitCode=1;
 }finally{await browser.close();}
