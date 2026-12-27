@@ -1,0 +1,27 @@
+name: Schedule export browser QA (isolated)
+on:
+  push:
+    branches: [qa/schedule-export-20261227]
+permissions:
+  contents: read
+jobs:
+  exports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          sudo apt-get install -y poppler-utils xvfb
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/qa-server.log 2>&1 &
+          xvfb-run -a node tests/export-preview-qa.cjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-schedule-export-qa
+          path: qa-output/
+          retention-days: 1
