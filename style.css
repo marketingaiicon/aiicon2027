@@ -2386,3 +2386,15 @@ textarea.footer-input {
 .inline-assessment-intro .btn{margin-top:12px}
 .inline-assessment-frame{display:block;width:100%;height:620px;border:0;border-radius:15px;background:#f6f7f5;overflow:hidden}
 @media(max-width:600px){.inline-assessment-intro{gap:10px;margin-bottom:16px}.inline-assessment-intro .btn{margin-top:0}.inline-assessment-frame{height:690px;border-radius:10px}}
+
+/* Keep the logo and all header actions inside compact phone viewports. */
+@media (max-width: 375px) {
+  .wrap.header-inner {
+    width: calc(100% - 20px);
+    gap: 8px;
+  }
+  .header-inner .logo-badge-img {
+    height: 28px;
+    padding-inline: 4px;
+  }
+}
