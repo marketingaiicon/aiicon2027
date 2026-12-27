@@ -1,19 +1,17 @@
-// One public professional URL, preferring LinkedIn over another HTTPS website.
+// One generic external link using only the public URL supplied by Sched.
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function secureUrl(value){
  try{const u=new URL(String(value??'').trim());return u.protocol==='https:'&&!u.username&&!u.password?u:null}catch{return null}
 }
-function isLinkedIn(u){return /(^|\.)linkedin\.com$/i.test(u.hostname)}
-export function preferredProfileUrl(...values){
- const urls=values.map(secureUrl).filter(Boolean);
- return (urls.find(isLinkedIn)||urls[0])?.href||'';
+export function publicProfileUrl(value){
+ return secureUrl(value)?.href||'';
 }
 export function profileIcon(t){
- const u=secureUrl(preferredProfileUrl(t.linkedin,t.url,t.website));
- if(!u)return '';
- const linkedin=isLinkedIn(u),label=t.name+(linkedin?' on LinkedIn':' — website');
- const icon=linkedin?'<span class="linkedin-mark" aria-hidden="true">in</span>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4.5 6 4.5 9S15 18 12 21c-3-3-4.5-6-4.5-9S9 6 12 3Z"/></svg>';
- return '<a class="trainer-profile-icon'+(linkedin?' is-linkedin':'')+'" href="'+esc(u.href)+'" rel="noopener noreferrer" target="_blank" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+icon+'</a>';
+ const url=publicProfileUrl(t.url);
+ if(!url)return '';
+ const label='Visit '+t.name+'’s website (opens in a new tab)';
+ const icon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9"/><path d="M11 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>';
+ return '<a class="trainer-profile-icon" href="'+esc(url)+'" rel="noopener noreferrer" target="_blank" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+icon+'</a>';
 }
 // Show an excerpt of the real description, not a generated summary or the expanded tools list.
 export function shortDescription(value,limit=240){

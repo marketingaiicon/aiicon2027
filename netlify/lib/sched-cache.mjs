@@ -1,6 +1,5 @@
 import {getDeployStore} from '@netlify/blobs';
 import {normalizeSched,parseCsv,stripHtml} from './sched-normalize.mjs';
-import {enrichPublicLinkedIn,enrichExportLinkedIn,linkedinProfileUrl} from './sched-public-social.mjs';
 
 const apiBase='https://aiicon2027.sched.com';
 const env=name=>globalThis.Netlify?.env?.get(name)??process.env[name];
@@ -13,7 +12,7 @@ const unwrap=(json,names)=>Array.isArray(json)?json:names.map(n=>json?.[n]).find
 async function request(path,params){
  const secret=env('SCHED_API_KEY');
  if(!secret)throw new Error('SCHED_API_KEY is missing from the function environment');
- if(!['/api/session/list','/api/session/export','/api/user/list','/api/role/export'].includes(path))throw new Error('Unsupported Sched API path');
+ if(!['/api/session/list','/api/session/export','/api/user/list'].includes(path))throw new Error('Unsupported Sched API path');
  const body=new URLSearchParams({api_key:secret,...params});
  let res;
  try{
@@ -53,7 +52,6 @@ function coverage(result){
   trainerProfilesWithBio:result.trainers.filter(t=>t.bio).length,
   trainerProfilesWithPhoto:result.trainers.filter(t=>t.avatar).length,
   trainerProfilesWithLink:result.trainers.filter(t=>t.url).length,
-  trainerProfilesWithLinkedIn:result.trainers.filter(t=>linkedinProfileUrl(t.url)).length,
   sessionsWithLinks:result.sessions.filter(s=>s.url).length,
   sessionsWithRoom:result.sessions.filter(s=>s.room).length,
   workshops:result.sessions.filter(s=>s.subtype==='Workshop').length,
@@ -263,13 +261,11 @@ function joinVerifiedSessions(csvRows,jsonRows,userRows){
  }catch{return {diagnostics,valid:false,reason:'Combined record normalization failed'}}
 }
 export async function refresh(){
- const [rawUsers,exportJson,exportCsv,listJson,speakerExport]=await Promise.allSettled([
+ const [rawUsers,exportJson,exportCsv,listJson]=await Promise.allSettled([
   request('/api/user/list',{format:'json',fields:'id,username,name,url,about,role,avatar,company,position'}),
   request('/api/session/export',{format:'json',custom_data:'Y',strip_html:'Y'}),
   request('/api/session/export',{format:'csv',custom_data:'Y',strip_html:'N'}),
-  request('/api/session/list',{format:'json',custom_data:'Y'}),
-  // Probe explicitly requested social fields from the documented speaker-role export without risking the main verification.
-  liveEnabled()?request('/api/role/export',{format:'json',role:'speaker',fields:'username,name,privacy_mode,url,linkedin,linkedin_url,linkedin_profile,linkedin_profile_url,social_links,social_profiles'}):Promise.resolve(null)
+  request('/api/session/list',{format:'json',custom_data:'Y'})
  ]);
  if(rawUsers.status!=='fulfilled'||exportCsv.status!=='fulfilled')throw new Error('Required Sched export requests failed; no cache updated');
  const users=unwrap(rawUsers.value,['users','data','results']);
@@ -288,11 +284,8 @@ export async function refresh(){
  const checks=candidates.map(c=>({source:c.label,validated:c.valid,join:c.diagnostics,reason:c.reason||null,coverage:c.normalized||null}));
  if(!liveEnabled())return {validationOnly:true,validated:Boolean(best),preferredSource:best?'verifiedCsv+'+best.label:null,...best?.normalized,checks};
  if(!best)throw new Error('Public session or workshop metadata verification failed; cache was not changed. Diagnostics: '+JSON.stringify(checks));
- const roleRows=speakerExport.status==='fulfilled'?unwrap(speakerExport.value,['users','speakers','data','results']):null;
- const speakerSocialExport=enrichExportLinkedIn(best.result,roleRows);
- const publicSocial=await enrichPublicLinkedIn(best.result);
  await store().setJSON(cacheKey,best.result);
- return {validationOnly:false,preferredSource:'verifiedCsv+'+best.label,...coverage(best.result),speakerSocialExport,publicSocial,join:best.diagnostics};
+ return {validationOnly:false,preferredSource:'verifiedCsv+'+best.label,...coverage(best.result),join:best.diagnostics};
 }
 
 export async function getCached(){
