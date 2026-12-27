@@ -1,5 +1,5 @@
 import {getDeployStore} from '@netlify/blobs';
-import {normalizeSched,parseCsv} from './sched-normalize.mjs';
+import {normalizeSched,parseCsv,stripHtml} from './sched-normalize.mjs';
 
 const apiBase='https://aiicon2027.sched.com';
 const env=name=>globalThis.Netlify?.env?.get(name)??process.env[name];
@@ -124,7 +124,8 @@ function auditUsers(rows){
  return {...shape,coverage:counts};
 }
 const textValue=value=>typeof value==='string'||typeof value==='number'?String(value).trim():'';
-const sameText=(a,b)=>textValue(a).replace(/\s+/g,' ').toLowerCase()===textValue(b).replace(/\s+/g,' ').toLowerCase();
+const comparisonText=value=>stripHtml(textValue(value)).normalize('NFKC').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim().toLowerCase();
+const sameText=(a,b)=>comparisonText(a)===comparisonText(b);
 function filterValues(value){
  const list=Array.isArray(value)?value:[value];
  return [...new Set(list.flatMap(item=>textValue(typeof item==='object'&&item!==null?item.name||item.label:item).split(/[,;|\n]+/).map(v=>v.trim()).filter(Boolean)))];
@@ -168,9 +169,11 @@ function joinVerifiedSessions(csvRows,jsonRows,userRows){
  const profileByName=indexBy(speakerUsers,r=>textValue(r.name).toLowerCase());
  const profiles=speakerUsers.map(r=>({...r,avatar:profilePhoto(r.avatar)}));
  const diagnostics={verifiedCsvPublic:0,excludedNonPublic:0,excludedVolunteer:0,unverifiedVisibility:0,unmappedAccess:0,matchedById:0,matchedByHash:0,unmatched:0,conflicts:0,duplicatePublicIds:0,
-  withAudience:0,withSubject:0,withArea:0,withCompany:0,withJsonSpeakers:0,withCsvSpeakerFallback:0,photoKinds:{}};
+  idHashConflicts:0,accessConflicts:0,titleConflicts:0,publicationConflicts:0,missingCsvId:0,missingCsvHash:0,missingJsonId:0,missingJsonHash:0,normalizedCount:0,withAudience:0,withSubject:0,withArea:0,withCompany:0,withJsonSpeakers:0,withCsvSpeakerFallback:0,photoKinds:{}};
  for(const r of speakerUsers){const k=photoKind(r.avatar);diagnostics.photoKinds[k]=(diagnostics.photoKinds[k]||0)+1}
  const merged=[],seenIds=new Set();
+ diagnostics.missingJsonId=jsonRows.filter(r=>!textValue(r.id)).length;
+ diagnostics.missingJsonHash=jsonRows.filter(r=>!textValue(r.event_key)).length;
  for(const raw of csvRows){
   const csv=canonicalSession(raw);
   if(csv.session_type==='Volunteer'){diagnostics.excludedVolunteer++;continue}
@@ -180,12 +183,15 @@ function joinVerifiedSessions(csvRows,jsonRows,userRows){
   diagnostics.verifiedCsvPublic++;
   const id=textValue(field(raw,'ID','session_id')),hash=textValue(field(raw,'Hashed ID','event_key','session_key'));
   const fromId=byId.get(id),fromHash=byHash.get(hash);
-  if(fromId&&fromHash&&fromId!==fromHash){diagnostics.conflicts++;continue}
+  if(!id)diagnostics.missingCsvId++;
+  if(!hash)diagnostics.missingCsvHash++;
+  if(fromId&&fromHash&&fromId!==fromHash){diagnostics.conflicts++;diagnostics.idHashConflicts++;continue}
   const json=fromId||fromHash;
   if(!json){diagnostics.unmatched++;continue}
   if(fromId)diagnostics.matchedById++;else diagnostics.matchedByHash++;
-  if(!sameText(csv.session_type,json.event_type)||!sameText(field(raw,'Title','Name'),json.name)||String(json.active||'').toUpperCase()==='N'){
-   diagnostics.conflicts++;continue;
+  const accessConflict=!sameText(csv.session_type,json.event_type),titleConflict=!sameText(field(raw,'Title','Name'),json.name),publicationConflict=resolveVisibility(json,publishedKeys,false)==='N';
+  if(accessConflict||titleConflict||publicationConflict){
+   diagnostics.conflicts++;if(accessConflict)diagnostics.accessConflicts++;if(titleConflict)diagnostics.titleConflicts++;if(publicationConflict)diagnostics.publicationConflicts++;continue;
   }
   const publicId=textValue(json.id)||id||hash;
   if(!publicId||seenIds.has(publicId)){diagnostics.duplicatePublicIds++;continue}
@@ -225,6 +231,7 @@ function joinVerifiedSessions(csvRows,jsonRows,userRows){
  if(invalid||!merged.length)return {diagnostics,valid:false};
  try{
   const result=normalizeSched(merged,profiles);
+  diagnostics.normalizedCount=result.sessions.length;
   if(result.sessions.length!==merged.length)return {diagnostics,valid:false,reason:'Some verified records have invalid dates or incomplete fields',normalized:coverage(result)};
   return {diagnostics,valid:true,result,normalized:coverage(result)};
  }catch{return {diagnostics,valid:false,reason:'Combined record normalization failed'}}
@@ -242,8 +249,8 @@ export async function refresh(){
  const joined=joinVerifiedSessions(csv,json,users);
  const schema={users:auditUsers(users),exportCsv:auditSessions(csv),exportJson:auditSessions(json)};
  if(!liveEnabled())return {validationOnly:true,validated:joined.valid,preferredSource:'verifiedCsv+json',...joined.normalized,join:joined.diagnostics,reason:joined.reason||null,schema};
- if(!joined.valid)throw new Error('Public session verification or stable-ID join failed; cache was not changed');
- if(!joined.normalized.workshopsWithLevel||!joined.normalized.workshopsWithInterests)throw new Error('No usable workshop metadata; cache was not changed');
+ if(!joined.valid)throw new Error('Public session verification or stable-ID join failed; cache was not changed. Diagnostics: '+JSON.stringify({join:joined.diagnostics,reason:joined.reason||null,coverage:joined.normalized||null}));
+ if(!joined.normalized.workshopsWithLevel||!joined.normalized.workshopsWithInterests)throw new Error('No usable workshop metadata; cache was not changed. Diagnostics: '+JSON.stringify({join:joined.diagnostics,coverage:joined.normalized}));
  await store().setJSON(cacheKey,joined.result);
  return {validationOnly:false,preferredSource:'verifiedCsv+json',...joined.normalized};
 }
