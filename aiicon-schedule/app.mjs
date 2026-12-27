@@ -2,7 +2,7 @@ import {isIcon,eligible,isReadiness,isLunch,fmt,timeRange,assessScore,assessLeve
 import {profileIcon,shortDescription} from './trainer-profile.mjs';
 import {formatWorkshopDescription,cleanDescriptionText,descriptionListsTools} from './session-description.mjs';
 import {cardMatches} from './session-card.mjs';
-import {formatPlanText} from './plan-export.mjs';
+import {formatPlanText,formatPrintPlan} from './plan-export.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
@@ -173,7 +173,7 @@ function renderPlanItem(item){
 }
 function renderPlan(keepFocus=false){
  const focus=keepFocus?focusToken():'';plan=makePlan(data,state,cfg,opts,{lunchOn,choices});
- let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for a <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the session you prefer. We’ve preselected a recommended session. Later blocks may adjust to avoid conflicts.</p>';
+ let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for '+(state.ticket==='ICON'?'an':'a')+' <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the session you prefer. We’ve preselected a recommended session. Later blocks may adjust to avoid conflicts.</p>';
  const recommendation=upgradeRecommendation(data,{...state,ticket:selectedTicket||state.ticket},cfg,opts);
  const showRecommendation=recommendation&&state.ticket!==recommendation.ticket;
  if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="'+attr(themeHref('/#register'))+'" target="_top" class="btn">Compare passes</a></div>'+(state.ticket==='GA'?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
@@ -192,6 +192,7 @@ function renderPlan(keepFocus=false){
   h+='</div></section>';
  }
  h+='</div><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the sessions you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview session links and Digital Playground hours are pending confirmation.':'')+'</p>';
+ h+=formatPrintPlan(plan,cfg,state,speakerNames);
  $('result').innerHTML=h;restoreFocus(focus);
 }
 $('result').addEventListener('change',e=>{if(e.target.id==='lunch-toggle'){lunchOn=e.target.checked;choices={...choices,day1:choices.day1};for(const k of Object.keys(choices))if(k!=='day1')delete choices[k];renderPlan(true)}});

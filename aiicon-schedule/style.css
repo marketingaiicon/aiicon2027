@@ -203,3 +203,31 @@ html.embed-mode{scroll-behavior:auto}
 [data-theme="dark"] .schedule-theme-toggle .theme-icon-moon{display:block}
 
 @media print{.day-header small{color:#555}.day-header{color:#151816;background:#fff}.session-fit-summary{color:#465249}}
+
+
+/* Export-only itinerary: the live interactive cards never appear on paper. */
+.print-plan{display:none}
+@page{size:auto;margin:0.45in}
+@media print{
+ html,body{background:#fff!important;color:#151816!important;font-size:10pt;overflow:visible!important}
+ main.shell,.embed-mode main.shell{width:100%;min-height:0;padding:0;margin:0}
+ #builder,#result{max-width:none!important;width:100%;margin:0;padding:0}
+ #result>:not(.print-plan){display:none!important}
+ #result>.print-plan{display:block!important;color:#151816;font-family:Arial,system-ui,sans-serif;font-size:10pt;line-height:1.25}
+ .print-heading{margin:0 0 10pt;padding-bottom:7pt;border-bottom:1.5pt solid #151816;break-inside:avoid;break-after:avoid}
+ .print-heading h2{font-size:19pt;line-height:1.12;margin:0 0 3pt}
+ .print-heading p{margin:2pt 0 0;color:#3c4640}
+ .print-heading .print-ticket{font-size:11pt;font-weight:700;color:#151816}
+ .print-premier{margin:0 0 8pt;padding:5pt 0;border-bottom:.75pt solid #d6d9d6;break-inside:avoid}
+ .print-day{display:block;margin:0 0 9pt}
+ .print-day h3{font-size:12pt;margin:0;padding:4pt 0 3pt;border-bottom:1pt solid #555;break-after:avoid}
+ .print-playground{margin:0;padding:4pt 0;border-bottom:.5pt solid #d6d9d6;break-after:avoid}
+ .print-row{display:grid;grid-template-columns:1.85in 1fr;gap:10pt;padding:4.5pt 0;border-bottom:.5pt solid #d6d9d6;break-inside:avoid;page-break-inside:avoid}
+ .print-row .print-time{font-size:9.5pt;font-weight:700;white-space:nowrap}
+ .print-time span,.print-speakers{display:block;font-size:9pt;color:#424b45;font-weight:400;white-space:normal}
+ .print-session-title{font-size:10.5pt;font-weight:700;overflow-wrap:anywhere}
+ .print-plan a{color:#151816;text-decoration:underline;text-underline-offset:1.5pt}
+ .print-open{font-size:9.5pt;color:#424b45}
+ .print-footer{font-size:9pt;color:#424b45;margin-top:8pt;break-inside:avoid}
+ .print-footer span{display:block;margin-top:2pt}
+}
