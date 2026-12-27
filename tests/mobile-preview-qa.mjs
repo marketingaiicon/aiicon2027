@@ -7,7 +7,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function audit(viewport,ticket,level){
  const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const page=await context.newPage();
- const result={width:viewport.width,ticket,level,issues:[],scrollDeltas:[]};
+ const result={width:viewport.width,ticket,level,issues:[],steps:[],scrollDeltas:[]};
  const inspect=async label=>{
   const outer=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));
   const inner=await page.frameLocator('#schedule-builder-frame').locator('html').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,columns:getComputedStyle(el.querySelector('#result .days')||el).gridTemplateColumns}));
@@ -18,11 +18,11 @@ async function audit(viewport,ticket,level){
  try{
   await page.goto(base+'/#assessment',{waitUntil:'domcontentloaded',timeout:45000});
   const f=page.frameLocator('#schedule-builder-frame');
-  await f.locator('#source-notice').waitFor({state:'visible',timeout:25000});
+  await f.locator('#wizard button[data-type=ticket]').first().waitFor({state:'visible',timeout:30000});
   assert.match(await f.locator('#source-notice').innerText(),/Sched schedule data/);
-  await f.locator('#wizard button[data-type=ticket]').first().waitFor({state:'visible',timeout:15000});
   await inspect('ticket');
   const tap=async loc=>{
+   result.steps.push((await loc.innerText()).slice(0,80));
    await loc.scrollIntoViewIfNeeded();
    const y=await page.evaluate(()=>scrollY);
    await loc.tap({timeout:10000});
