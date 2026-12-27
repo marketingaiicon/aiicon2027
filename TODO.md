@@ -1,5 +1,41 @@
 # AI ICON Website Revision Checklist 
 
+## 12/27/26 -- Final 2027 Website & Schedule Builder Punch List
+
+**Working branch:** `feature/build-your-schedule-inline` (Branch 2 / PR #2)  
+**Review:** [Embedded assessment](https://deploy-preview-2--aiicon2027.netlify.app/#assessment) · [Trainer directory](https://deploy-preview-2--aiicon2027.netlify.app/trainers/)  
+**Launch hold:** No merge to main or production deployment of this branch until RJ explicitly approves. Branch 1 (panel > panel) is inactive. Keep the established sponsor compliance notice below in effect; do not expose Sched credentials or private/unpublished/volunteer sessions.
+
+### Open -- finish and verify Branch 2
+
+- [ ] Populate the preview's Sched cache with a protected manual refresh. Confirm the response reports `validationOnly: false` and a successful verified CSV + JSON join; do not share either secret.
+- [ ] Confirm both the embedded assessment and trainer directory load current Sched data rather than the December 11 fallback snapshot. Verify the last-updated notice, correct session counts, and safe fallback if the feed is unavailable.
+- [ ] Verify current public sessions against Sched: dates/times (Central), venues, ticket access, learning tracks, interests, tools, direct session links, and the latest workshop/panel/luncheon changes. Confirm private, unpublished, and volunteer sessions are excluded.
+- [ ] Test the assessment from start to finish for GA, ICON, and Premier ICON at beginner, intermediate, and advanced levels. Check AI app-building as an interest; ticket recommendations/upsell rationale; suitable, non-overlapping schedules; alternatives with clearly selected options; and recommended sessions outside the selected ticket (including subtle gold/icon indicators).
+- [ ] Confirm the embedded assessment stays in place when selecting answers or swapping options; test responsive layout, keyboard interaction, and the complete results flow on desktop and mobile.
+- [ ] Verify trainer directory against Sched: names, headshots, bios, company/title, professional links, associated classes, and Premier trainer designation. Missing data should have a reasonable fallback rather than exposing attendee details.
+- [ ] Review the outstanding homepage revisions on Branch 2: START/APPLY/BUILD level and descriptions; 2027 sponsor tiers (HEB Silver, Grow with Google/Meta Community; hide empty tiers and Verizon until its logo arrives); Why Attend paragraph; Road to AI ICON webinar/banner and working registration link; footer hashtag. Preserve existing GA and ICON prices, venue, dates, hotels, social links and the 15+ workshop counter.
+- [ ] Confirm the already-live Premier ICON and ICON ticket copy is accurate and carried forward into the preview; no changes to General Admission.
+- [ ] Walk through final preview with RJ/Tamica; capture any new feedback here and resolve launch-blocking items.
+- [ ] Obtain RJ's explicit approval for production launch.
+- [ ] **Only after approval:** configure production-only Sched secrets, live-feed switch and cache; verify scheduled hourly refresh and snapshot/error behavior; merge approved Branch 2 and confirm Netlify production deploy.
+- [ ] **After launch:** smoke-test the public homepage/assessment, trainer directory, session/ticket links, mobile/dark mode, and live data refresh.
+
+### Completed -- Dec 21 review and integration
+
+- [x] done: Refine assessment into a progressive, less overwhelming experience; use attendee-friendly AI tool language and include building apps with AI.
+- [x] done: Include ticket selection when applicable and recommend an upgrade with a reason where appropriate; refine the results hierarchy, Premier ICON callout, green selection states, lock-out/upgrade recommendations and ICON session styling.
+- [x] done: Create review branches for panel > panel and embedded assessment > panel; choose the embedded assessment (Branch 2), discontinue work on Branch 1.
+- [x] done: Publish shareable, non-indexed Deploy Previews for review; preserve existing production site.
+- [x] done: Implement assessment scroll-position fix on Branch 2; final regression test remains open above.
+- [x] done: Update the Premier ICON card (two private 90-minute workshops; book two Premier trainers or the same trainer twice) and ICON-only workshop bullet; deploy these approved ticket-tier changes to production on Dec 21.
+- [x] done: Implement learning-track descriptions and levels, sponsor tier layout, Why Attend paragraph, webinar banner and footer hashtag on Branch 2 (not yet merged to production).
+- [x] done: Build trainer directory and shared assessment/schedule data structure; connect Sched API using Functions-scoped Deploy Preview secrets.
+- [x] done: Verify authenticated Sched API access; confirm initial CSV export returned 30 public sessions (24 GA, 6 ICON), seven secret volunteer sessions excluded, and 13 associated trainers. These were validation-time counts, not permanent targets.
+- [x] done: Build verified CSV visibility + JSON stable-ID join, custom track/interest/tool mapping, trainer photo URL handling, direct session links, isolated deploy cache and protected refresh. Local tests passed.
+- [x] done: Enable Branch 2 live-feed endpoint and preview-only switch; deploy ready. Actual cache population and end-to-end verification are still open above.
+
+
 ## 11/18/26 Email -- AIICON 2027 | Travel & Accommodations
 
 **Venue:** Killeen Civic & Conference Center (KCCC)
