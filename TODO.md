@@ -1,6 +1,8 @@
 # AI ICON Website Revision Checklist 
 
-## 12/27/26 -- Final 2027 Website & Schedule Builder Punch List
+## 12/24/26 Email -- Final 2027 Website & Schedule Builder Punch List
+
+*Reconciled and updated 12/27/26.*
 
 **Working branch:** `feature/build-your-schedule-inline` (Branch 2 / PR #2)  
 **Review:** [Embedded assessment](https://deploy-preview-2--aiicon2027.netlify.app/#assessment) · [Trainer directory](https://deploy-preview-2--aiicon2027.netlify.app/trainers/)  
