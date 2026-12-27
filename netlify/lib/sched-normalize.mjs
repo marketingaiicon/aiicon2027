@@ -1,3 +1,4 @@
+import {preferredProfileUrl} from '../../aiicon-schedule/trainer-profile.mjs';
 const key=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const val=(v)=>v==null?'':String(v).trim();
 function flatten(row){const result={};for(const [k,v] of Object.entries(row||{})){result[key(k)]=v;if(['customdata','customfields','filters','custom'].includes(key(k))&&v&&typeof v==='object'&&!Array.isArray(v))for(const [a,b] of Object.entries(v))result[key(a)]=b}return result}
@@ -40,7 +41,7 @@ export function normalizeSched(sessionRows,userRows=[],{source='sched',updatedAt
   // No generic attendee personal information is published; retain only confirmed speaker/trainer roles.
   if(role.length&&!role.some(x=>/\b(speaker|trainer|presenter)\b/.test(x)))continue;
   const name=val(pick(r,'name','full name','display name'));const id=val(pick(r,'username','id'))||slug(name);if(!id||!name)continue;
-  const t={id,name,company:stripHtml(pick(r,'company','organization')),position:stripHtml(pick(r,'position','job title')),bio:stripHtml(pick(r,'about','bio')),avatar:https(pick(r,'avatar','photo')),url:https(pick(r,'url','website','linkedin'))};people.set(id,t);const k=nameKey(name);byName.set(k,byName.has(k)&&byName.get(k)!==id?null:id);
+  const t={id,name,company:stripHtml(pick(r,'company','organization')),position:stripHtml(pick(r,'position','job title')),bio:stripHtml(pick(r,'about','bio')),avatar:https(pick(r,'avatar','photo')),url:preferredProfileUrl(pick(r,'linkedin','linkedin url'),pick(r,'url'),pick(r,'website'))};people.set(id,t);const k=nameKey(name);byName.set(k,byName.has(k)&&byName.get(k)!==id?null:id);
  }
  const sessions=[],unknownVisibility=[],unmapped=[];
  for(const [i,row] of sessionRows.entries()){

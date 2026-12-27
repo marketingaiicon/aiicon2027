@@ -1,13 +1,9 @@
 import {isIcon,eligible,isReadiness,isLunch,fmt,timeRange,assessScore,assessLevel,deriveOptions,makePlan,upgradeRecommendation} from './engine.mjs';
+import {profileIcon,shortDescription} from './trainer-profile.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
 const safeUrl=value=>{try{const url=new URL(value);return url.protocol==='https:'?url.href:''}catch{return ''}};
-const profileLink=t=>{
- const u=safeUrl(t.url);if(!u)return '';
- const linkedin=/(^|\.)linkedin\.com$/i.test(new URL(u).hostname);
- return '<a class="'+(linkedin?'linkedin':'profile-link')+'" href="'+attr(u)+'" target="_blank" rel="noopener noreferrer" aria-label="'+attr(t.name+(linkedin?' on LinkedIn':' website'))+'">'+(linkedin?'in':'Website ↗')+'</a>';
-};
 const plain=v=>esc(v);
 const paragraphs=v=>String(v||'').split(/\n\s*\n/).map(p=>'<p>'+plain(p.trim())+'</p>').join('');
 const levelClass={1:'beg',2:'int',3:'adv'};
@@ -197,7 +193,7 @@ function avatar(t){const u=safeUrl(t.avatar);return '<div class="avatar"><span>'
 function applyAvatars(container){for(const img of container.querySelectorAll('.avatar img')){const loaded=()=>{img.hidden=false;img.previousElementSibling.hidden=true};if(img.complete&&img.naturalWidth)loaded();else img.addEventListener('load',loaded,{once:true})}}
 const premiere=t=>cfg.premierTrainers.some(n=>n.toLowerCase()===t.name.toLowerCase());
 const sortKey=t=>t.name.replace(/^Dr\.\s*/i,'').trim().split(/\s+/).at(-1)||t.name;
-function trainerCard(t){const link=profileLink(t);return '<article class="trainer-card '+(premiere(t)?'prem-card':'')+'" data-trainer="'+attr(t.id)+'">'+(premiere(t)?'<span class="prem-badge">Premier</span>':'')+avatar(t)+'<h3>'+plain(t.name)+'</h3><p class="org">'+plain(t.company||'')+'</p>'+(t.position?'<p class="position">'+plain(t.position)+'</p>':'')+'<div class="card-actions">'+link+'<button class="btn small" type="button" data-open-trainer="'+attr(t.id)+'">View bio &amp; classes</button></div></article>'}
+function trainerCard(t){return '<article class="trainer-card '+(premiere(t)?'prem-card':'')+'" data-trainer="'+attr(t.id)+'">'+(premiere(t)?'<span class="prem-badge">Premier</span>':'')+avatar(t)+'<h3>'+plain(t.name)+'</h3><p class="org">'+plain(t.company||'')+'</p>'+(t.position?'<p class="position">'+plain(t.position)+'</p>':'')+'<div class="card-actions"><button class="btn small" type="button" data-open-trainer="'+attr(t.id)+'">View profile</button></div></article>'}
 function renderTrainers(){
  const valid=new Set(data.sessions.filter(s=>eligible(s,'PREMIER')).flatMap(s=>s.speakers||[]));
  const query=$('trainer-search').value.trim().toLowerCase();
@@ -207,11 +203,19 @@ function renderTrainers(){
 }
 $('trainer-search').addEventListener('input',()=>renderTrainers());
 $('trainer-content').addEventListener('click',e=>{if(e.target.closest('a'))return;const target=e.target.closest('[data-open-trainer]')||e.target.closest('[data-trainer]');if(!target)return;lastDialogTrigger=target.matches('button')?target:target.querySelector('button');openTrainer(target.dataset.openTrainer||target.dataset.trainer)});
-function openTrainer(id){const t=trainerMap.get(id);if(!t)return;const link=profileLink(t);const ss=data.sessions.filter(s=>eligible(s,'PREMIER')&&(s.speakers||[]).includes(id)).sort((a,b)=>a.day-b.day||a.start-b.start);
- let h='<button class="close" type="button" aria-label="Close trainer details">×</button><div class="dialog-head">'+avatar(t)+'<div><h2 id="trainer-dialog-title">'+plain(t.name)+'</h2><p class="org">'+plain(t.company||'')+'</p><div class="tags">'+(premiere(t)?'<span class="tag icon">Premier Trainer</span>':'<span class="tag">Trainer</span>')+link+'</div></div></div><h3 class="section-title">About</h3>'+(t.position?'<p class="org"><em>'+plain(t.position)+'</em></p>':'')+'<div class="bio">'+paragraphs(t.bio||'Bio coming soon.')+'</div>';
- if(premiere(t))h+='<div class="note gold">Premier ICON ticket holders can choose two private, 90-minute workshops, including one or both with '+plain(t.name.split(' ')[0])+'.</div>';
- h+='<h3 class="section-title">Classes at AI ICON 2027</h3>'+ss.map(s=>'<div class="session-detail">'+slot(s,{detailOpen:true,date:true,coTrainer:id})+'</div>').join('');
- $('trainer-dialog-content').innerHTML=h;applyAvatars($('trainer-dialog-content'));$('trainer-dialog').showModal();$('trainer-dialog-content').querySelector('.close').focus();
+function trainerSession(s,id){
+ const meta=[cfg.days[s.day],timeRange(s),s.room,s.level?cfg.levels[s.level]:''].filter(Boolean);
+ const co=speakerNames(s).filter(n=>n!==trainerMap.get(id)?.name);
+ const url=safeUrl(s.url);
+ return '<article class="trainer-session'+(s.access==='ICON'?' trainer-session-icon':'')+'"><div><h4>'+plain(s.title)+'</h4>'+(s.description?'<p class="trainer-excerpt">'+plain(shortDescription(s.description))+'</p>':'')+'<div class="trainer-session-meta">'+meta.map(plain).join(' · ')+(s.access==='ICON'?' <span class="trainer-access">ICON &amp; Premier ICON</span>':'')+'</div>'+(co.length?'<p class="trainer-co">Co-taught with '+plain(co.join(', '))+'</p>':'')+'</div><a class="trainer-session-link" href="'+attr(url||cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="'+attr((url?'View session: ':'Open Sched for ')+s.title)+'">'+(url?'View session':'Open Sched')+' <span aria-hidden="true">↗</span></a></article>';
+}
+function openTrainer(id){
+ const t=trainerMap.get(id);if(!t)return;
+ const ss=data.sessions.filter(s=>eligible(s,'PREMIER')&&(s.speakers||[]).includes(id)).sort((a,b)=>a.day-b.day||a.start-b.start);
+ const first=t.name.replace(/^Dr\.\s*/i,'').split(' ')[0];
+ let h='<button class="close" type="button" aria-label="Close trainer profile">×</button><div class="trainer-profile-main">'+avatar(t)+'<div class="trainer-profile-copy"><div class="trainer-identity"><div class="trainer-name-row"><h2 id="trainer-dialog-title">'+plain(t.name)+'</h2>'+profileIcon(t)+'</div>'+(t.position?'<p class="trainer-role">'+plain(t.position)+'</p>':'')+(t.company?'<p class="trainer-company">'+plain(t.company)+'</p>':'')+(premiere(t)?'<span class="trainer-premier">Premier trainer</span>':'')+'</div><div class="bio trainer-bio">'+paragraphs(t.bio||'Bio coming soon.')+'</div></div></div>';
+ h+='<section class="trainer-sessions" aria-labelledby="trainer-sessions-title"><div class="trainer-sessions-heading"><h3 id="trainer-sessions-title">Sessions with '+plain(first)+'</h3><span>'+ss.length+' '+(ss.length===1?'session':'sessions')+'</span></div>'+ss.map(s=>trainerSession(s,id)).join('')+'</section>';
+ $('trainer-dialog-content').innerHTML=h;applyAvatars($('trainer-dialog-content'));$('trainer-dialog').showModal();$('trainer-dialog').scrollTop=0;$('trainer-dialog-content').querySelector('.close').focus({preventScroll:true});
 }
 $('trainer-dialog').addEventListener('click',e=>{if(e.target===$('trainer-dialog')||e.target.closest('.close'))$('trainer-dialog').close()});
 $('trainer-dialog').addEventListener('close',()=>lastDialogTrigger?.focus());

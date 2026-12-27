@@ -62,3 +62,51 @@ html.embed-mode{scroll-behavior:auto}
 .profile-link:hover{text-decoration:underline}
 .description p,.bio p{white-space:pre-line;overflow-wrap:anywhere;margin:.65em 0}
 @media(max-width:680px){.trainer-card .position{display:block;overflow-wrap:anywhere}}
+
+/* Bio-first trainer detail: one direct profile, a single professional icon, and quieter session rows. */
+#trainer-dialog{width:min(1030px,calc(100% - 36px));max-height:90dvh;padding:0;border-radius:18px;overflow:auto;box-shadow:0 20px 80px #0b211b45}
+#trainer-dialog::backdrop{background:#14251cc0}
+#trainer-dialog-content{position:relative}
+#trainer-dialog .close{z-index:2;position:absolute;right:15px;top:15px;border-color:#dce4dc;background:#f6f7f5;color:var(--ink);width:40px;height:40px;border-radius:9px}
+.trainer-profile-main{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:30px;padding:36px 56px 32px 36px;align-items:start}
+.trainer-profile-main>.avatar{width:100%;height:auto;aspect-ratio:1;border-radius:12px;font-size:3rem}
+.trainer-profile-copy{min-width:0}.trainer-identity{margin-bottom:22px}
+.trainer-name-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.trainer-name-row h2{font-size:clamp(1.8rem,4.5vw,2.65rem);line-height:1.12;letter-spacing:-.045em;margin:0;color:var(--navy);overflow-wrap:anywhere}
+.trainer-profile-icon{width:40px;height:40px;display:inline-grid;place-items:center;flex:none;border:1px solid #c8dfcd;border-radius:7px;color:var(--blue);background:white;text-decoration:none}
+.trainer-profile-icon:hover{border-color:var(--blue);background:var(--blue-50)}
+.trainer-profile-icon.is-linkedin{background:#0a66c2;color:#fff;border-color:#0a66c2}
+.trainer-profile-icon.is-linkedin:hover{background:#084d94}
+.linkedin-mark{font:800 23px/1 Arial,sans-serif;letter-spacing:-1px}
+.trainer-role{font-size:1.08rem;color:#344239;font-weight:650;margin:6px 0 2px}
+.trainer-company{font-size:.95rem;color:var(--muted);margin:0}
+.trainer-premier{display:inline-flex;align-items:center;gap:6px;margin-top:12px;border:1px solid #efdfb9;border-radius:5px;background:#fcf6e7;color:#795817;padding:3px 8px;font-size:.76rem;font-weight:750}
+.trainer-premier:before{content:"";width:7px;height:7px;background:#c99a2e;border-radius:50%}
+.trainer-bio{font-size:1.04rem;line-height:1.72;color:#28322c;max-width:74ch;overflow-wrap:anywhere}
+.trainer-bio p{margin:0 0 1em}.trainer-bio p:last-child{margin-bottom:0}
+.trainer-sessions{border-top:1px solid var(--line);background:#fbfcfa;padding:26px 36px 30px}
+.trainer-sessions-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.trainer-sessions-heading h3{font-size:1.35rem;letter-spacing:-.03em;margin:0;color:var(--navy)}
+.trainer-sessions-heading>span{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.trainer-session{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 25px;align-items:center;border-bottom:1px solid var(--line);padding:17px 0}
+.trainer-session:last-child{border-bottom:0;padding-bottom:0}
+.trainer-session h4{font-size:1.05rem;letter-spacing:-.015em;line-height:1.4;margin:0 0 5px;color:var(--navy)}
+.trainer-excerpt{margin:0;line-height:1.55;font-size:.9rem;color:#59635d;max-width:74ch;overflow-wrap:anywhere}
+.trainer-session-meta,.trainer-co{font-size:.78rem;line-height:1.5;color:#626e65;margin:8px 0 0;overflow-wrap:anywhere}
+.trainer-co{margin-top:3px}
+.trainer-access{display:inline-block;color:#795817;font-weight:700;background:#fcf6e7;border-radius:4px;padding:2px 6px;margin-inline-start:3px}
+.trainer-session-link{color:var(--blue);font-size:.85rem;font-weight:750;text-decoration:none;white-space:nowrap;padding:8px 0}
+.trainer-session-link:hover{text-decoration:underline}
+@media(max-width:720px){
+ #trainer-dialog{width:calc(100% - 20px);max-height:94dvh;border-radius:14px}
+ #trainer-dialog .close{right:12px;top:12px}
+ .trainer-profile-main{grid-template-columns:1fr;gap:18px;padding:23px 22px 24px}
+ .trainer-profile-main>.avatar{width:145px;font-size:2.5rem;margin-right:48px}
+ .trainer-name-row h2{font-size:1.9rem}
+ .trainer-identity{margin-bottom:18px}
+ .trainer-bio{font-size:1rem;line-height:1.68}
+ .trainer-sessions{padding:21px 22px 24px}
+ .trainer-sessions-heading h3{font-size:1.23rem}
+ .trainer-session{grid-template-columns:minmax(0,1fr);gap:5px;padding:15px 0}
+ .trainer-session-link{width:max-content;padding:8px 0}
+}
