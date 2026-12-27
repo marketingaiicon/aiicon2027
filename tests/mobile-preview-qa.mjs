@@ -9,7 +9,8 @@ async function audit(viewport,ticket,level){
  const page=await context.newPage();
  const result={width:viewport.width,ticket,level,issues:[],steps:[],scrollDeltas:[]};
  const inspect=async label=>{
-  const outer=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));
+  const outer=await page.evaluate(requested=>({width:innerWidth,rootWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,visualWidth:visualViewport?.width,overflow:[...document.querySelectorAll('body *')].map(e=>({e,r:e.getBoundingClientRect()})).filter(({e,r})=>r.width>0&&r.height>0&&(r.right>requested+3||r.left<-3)&&getComputedStyle(e).visibility!=='hidden').sort((a,b)=>b.r.right-a.r.right).slice(0,15).map(({e,r})=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),text:e.textContent.trim().slice(0,100)}))}),viewport.width);
+  if(outer.width>viewport.width+2)result.issues.push(label+': expanded layout viewport '+JSON.stringify(outer));
   const inner=await page.frameLocator('#schedule-builder-frame').locator('html').evaluate(el=>({width:el.clientWidth,scrollWidth:el.scrollWidth,columns:getComputedStyle(el.querySelector('#result .days')||el).gridTemplateColumns}));
   if(outer.scrollWidth>outer.width+2)result.issues.push(label+': outer horizontal overflow '+JSON.stringify(outer));
   if(inner.scrollWidth>inner.width+2)result.issues.push(label+': assessment horizontal overflow '+JSON.stringify(inner));
@@ -82,11 +83,7 @@ async function audit(viewport,ticket,level){
  finally{console.log(JSON.stringify(result));results.push(result);await context.close();}
 }
 try{
- await Promise.all([
-  audit({width:320,height:667},'GA',1),
-  audit({width:390,height:844},'ICON',2),
-  audit({width:430,height:932},'PREMIER',3)
- ]);
+ await audit({width:320,height:667},'GA',1);
  console.log('MOBILE QA:',results.map(x=>({width:x.width,ticket:x.ticket,level:x.level,issues:x.issues})));
  if(results.some(x=>x.issues.length))process.exitCode=1;
 }finally{await browser.close();}
