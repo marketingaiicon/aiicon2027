@@ -1,0 +1,18 @@
+name: Mobile viewport QA (preview only)
+on:
+  push:
+    branches: [qa/mobile-responsive-20261227]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.57.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/mobile-preview-qa.mjs
