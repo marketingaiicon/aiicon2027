@@ -1,6 +1,7 @@
 import {isIcon,eligible,isReadiness,isLunch,fmt,timeRange,assessScore,assessLevel,deriveOptions,makePlan,upgradeRecommendation} from './engine.mjs';
 import {profileIcon,shortDescription} from './trainer-profile.mjs';
 import {formatWorkshopDescription,cleanDescriptionText,descriptionListsTools} from './session-description.mjs';
+import {cardMatches} from './session-card.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
@@ -142,10 +143,8 @@ function slot(s,{extra='',detailOpen=false,date=false,coTrainer=null,choice=fals
  const hasTools=Array.isArray(s.tools)?s.tools.length>0:!!s.tools;
  const reasons=(s.why||[]).filter(Boolean);
  const hasDetail=s.level||s.description||hasTools||read||reasons.length;
- const sentence=reason=>plain(reason.charAt(0).toUpperCase()+reason.slice(1));
- const matchedTools=reasons.filter(reason=>/^uses\s/i.test(reason));
- const fitReasons=reasons.filter(reason=>!/^uses\s/i.test(reason));
- const match=reasons.length?'<div class="session-fit-summary">'+(fitReasons.length?'<div class="fit-reasons"><span class="fit-check" aria-hidden="true">✓</span><div>'+fitReasons.map(reason=>'<p>'+sentence(reason)+'</p>').join('')+'</div></div>':'')+matchedTools.map(reason=>'<p class="matched-tools">'+sentence(reason)+'</p>').join('')+'</div>':'';
+ const {fit,uses}=cardMatches(reasons,opts.interests);
+ const match=fit.length||uses?'<div class="session-fit-summary">'+(fit.length?'<ul class="fit-reasons" role="list">'+fit.map(reason=>'<li><span class="fit-check" aria-hidden="true">✓</span><span>'+plain(reason)+'</span></li>').join('')+'</ul>':'')+(uses?'<p class="matched-tools">Uses: '+plain(uses)+'</p>':'')+'</div>':'';
  const detail=hasDetail?'<details class="det" '+(detailOpen?'open':'')+'><summary>'+(s.level?'About this workshop':'About this session')+'</summary><div class="session-detail-body"><div class="description">'+desc+'</div>'+(hasTools&&!descriptionListsTools(s.description)?'<p class="session-tools"><b>Tools:</b> '+plain(Array.isArray(s.tools)?s.tools.join(', '):s.tools)+'</p>':'')+'</div></details>':'';
  return '<article class="slot '+(s.access==='ICON'?'icon':levelClass[s.level]||'')+(choice?' choice-selected':'')+'" data-session="'+attr(s.id)+'"'+(choice?' tabindex="-1" aria-label="Selected: '+attr(s.title)+'"':'')+'>'+(choice?'<div class="choice-state"><span class="radio-mark checked" aria-hidden="true"></span><strong>Selected</strong>'+(preferred?'<span class="recommended-tag">Recommended</span>':'')+'</div>':'')+sessionWhen(s,{date})+'<h4 class="n">'+plain(title)+'</h4>'+sessionByline(coTrainer===null?names:[],tag)+match+'<div class="session-actions">'+detail+schedLink(s)+'</div>'+extra+'</article>';
 }

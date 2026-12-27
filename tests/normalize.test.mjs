@@ -69,3 +69,12 @@ assert.equal(descriptionListsTools('You will learn to use tools.'),false);
 assert(!formatWorkshopDescription("Overview:<img src=x onerror=alert(1)>").includes('<img'));
 assert.match(formatWorkshopDescription("Overview:<img src=x onerror=alert(1)>"),/&lt;img/);
 console.log('PASS: recognizable section labels, restored spacing, explicit bullet lists, cleaner trainer excerpts, no accidental HTML rendering or URL alteration.');
+
+const {cardMatches}=await import('../aiicon-schedule/session-card.mjs');
+const reasons=['matches your beginner level','your #1: finding clients and growing sales','your #2: building apps with ai','your #3: marketing and brand content','included with your ICON access','uses ChatGPT, Gemini / Google Workspace, Claude'];
+const original=[...reasons];
+assert.deepEqual(cardMatches(reasons,[{label:'Building apps with AI'},{label:'Finding clients and growing sales'},{label:'Marketing and brand content'}]),{fit:['Matches your beginner level','Finding clients and growing sales','Building apps with AI'],uses:'ChatGPT, Gemini / Google Workspace, Claude'});
+assert.deepEqual(reasons,original);
+assert.deepEqual(cardMatches(['uses Claude']),{fit:[],uses:'Claude'});
+assert.equal(cleanDescriptionText('A new tool.A new resource. I can use it.'),'A new tool. A new resource. I can use it.');
+console.log('PASS: no internal interest ranks, at most three checkmarked reasons, canonical interest labels and separate tools, no change to scoring.');

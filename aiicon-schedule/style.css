@@ -147,10 +147,10 @@ html.embed-mode{scroll-behavior:auto}
 .session-detail-body .description p{margin:7px 0 10px}
 /* Keep actual matches visible; use quiet, separate text for matched tools. */
 .session-fit-summary{margin-top:12px;font-size:.84rem;line-height:1.5;display:grid;gap:5px}
-.fit-reasons{display:flex;align-items:flex-start;gap:6px;color:#226841;font-weight:500}
+.fit-reasons{display:grid;gap:4px;list-style:none;margin:0;padding:0;color:#226841;font-weight:500}
+.fit-reasons li{display:flex;align-items:flex-start;gap:6px}
 .fit-check{flex:none;font-size:.85rem}
-.fit-reasons p,.matched-tools{margin:0}
-.fit-reasons p+p{margin-top:3px}
+.matched-tools{margin:0}
 .matched-tools{font-size:.81rem;line-height:1.5;color:#606a62;font-weight:400}
 .fit-reasons+.matched-tools{margin-left:16px}
 .session-detail-body .description-heading{font-size:.91rem;font-weight:750;color:var(--navy);line-height:1.4;margin:17px 0 6px}

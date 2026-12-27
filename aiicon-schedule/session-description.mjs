@@ -12,7 +12,7 @@ const labelPattern=[
 function repairedText(value){
  // Existing URLs and email addresses should not be modified by spacing repair.
  return value.split(/(https?:\/\/[^\s]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})/gi).map((part,i)=>i%2?part:part
-  .replace(/([a-z0-9)\]’”]|[A-Z]{2})([.!?])(?=[A-Z][a-z]|AI\b|LLM\b|MCP\b)/g,'$1$2 ')
+  .replace(/([a-z0-9)\]’”]|[A-Z]{2})([.!?])(?=[A-Z][a-z]|[AI][ \t]|AI\b|LLM\b|MCP\b)/g,'$1$2 ')
   .replace(/([:;,])(?=[A-Za-z])/g,'$1 ')
   .replace(/[ \t]*([•●])[ \t]*/g,'\n$1 ')
   .replace(/([.!?:])[ \t]*(?=[*-][ \t]+)/g,'$1\n')
