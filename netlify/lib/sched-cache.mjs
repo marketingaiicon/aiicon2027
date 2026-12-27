@@ -1,5 +1,6 @@
 import {getDeployStore} from '@netlify/blobs';
 import {normalizeSched,parseCsv,stripHtml} from './sched-normalize.mjs';
+import {enrichPublicLinkedIn,linkedinProfileUrl} from './sched-public-social.mjs';
 
 const apiBase='https://aiicon2027.sched.com';
 const env=name=>globalThis.Netlify?.env?.get(name)??process.env[name];
@@ -52,6 +53,7 @@ function coverage(result){
   trainerProfilesWithBio:result.trainers.filter(t=>t.bio).length,
   trainerProfilesWithPhoto:result.trainers.filter(t=>t.avatar).length,
   trainerProfilesWithLink:result.trainers.filter(t=>t.url).length,
+  trainerProfilesWithLinkedIn:result.trainers.filter(t=>linkedinProfileUrl(t.url)).length,
   sessionsWithLinks:result.sessions.filter(s=>s.url).length,
   sessionsWithRoom:result.sessions.filter(s=>s.room).length,
   workshops:result.sessions.filter(s=>s.subtype==='Workshop').length,
@@ -284,8 +286,9 @@ export async function refresh(){
  const checks=candidates.map(c=>({source:c.label,validated:c.valid,join:c.diagnostics,reason:c.reason||null,coverage:c.normalized||null}));
  if(!liveEnabled())return {validationOnly:true,validated:Boolean(best),preferredSource:best?'verifiedCsv+'+best.label:null,...best?.normalized,checks};
  if(!best)throw new Error('Public session or workshop metadata verification failed; cache was not changed. Diagnostics: '+JSON.stringify(checks));
+ const publicSocial=await enrichPublicLinkedIn(best.result);
  await store().setJSON(cacheKey,best.result);
- return {validationOnly:false,preferredSource:'verifiedCsv+'+best.label,...best.normalized,join:best.diagnostics};
+ return {validationOnly:false,preferredSource:'verifiedCsv+'+best.label,...coverage(best.result),publicSocial,join:best.diagnostics};
 }
 
 export async function getCached(){
