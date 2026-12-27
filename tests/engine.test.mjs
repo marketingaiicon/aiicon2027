@@ -77,3 +77,23 @@ for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3]){
  }
 }
 console.log('PASS: renamed Sched masterclass and Digital Readiness are mutually exclusive for all ticket tiers and levels.');
+
+// Interests are optional; any selection count from zero through three must
+// still yield an eligible, non-overlapping plan in the fixture and review data.
+const snapshotPath=new URL('../aiicon-schedule/review-snapshot.json',import.meta.url);
+const sources=fs.existsSync(snapshotPath)?[data,JSON.parse(fs.readFileSync(snapshotPath))]:[data];
+for(const source of sources){
+ const options=deriveOptions(source.sessions,c);
+ for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3])for(const count of [0,1,2,3]){
+  const a=profile(ticket,level,options.interests.slice(0,count).map(g=>g.id));
+  for(const tools of [[],['chatgpt']]){
+   const plan=makePlan(source,{...a,tools},c,options);
+   check(plan);assert.equal(plan.length,3);
+   assert(list(plan).length>0);
+   if(ticket==='GA')assert(list(plan).every(s=>s.access!=='ICON'));
+   if(!count)assert.equal(upgradeRecommendation(source,{...a,tools},c,options),null);
+  }
+ }
+ assert.equal(upgradeRecommendation(source,{...profile('GA',1,[]),privateBuild:true},c,options).ticket,'PREMIER');
+}
+console.log('PASS: zero through three optional goals for all ticket tiers and levels, with or without tools; private-workshop recommendation remains independent.');

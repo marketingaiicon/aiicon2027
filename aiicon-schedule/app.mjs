@@ -54,7 +54,7 @@ async function load(){
    {q:'Which ticket are you considering?',h:'Choose the pass you have or plan to buy. We’ll suggest a different one if it better fits your goals.'},
    {q:'',h:''},
    {q:'Your recommended learning track',h:''},
-   {q:'What would you like to learn?',h:'Choose three interests, in order of importance.'},
+   {q:'What would you like to learn?',h:'Optional. Choose up to three interests in order of importance.'},
    {q:'Which tools interest you?',h:'Tell us what you use or want to explore. This is optional.'}
   ];
   resetAnswers();renderWizard();route(false);
@@ -94,7 +94,7 @@ function renderWizard(keepFocus=false){
   const names={1:'START',2:'APPLY',3:'BUILD'};
   h+='<div class="track-card"><span class="track-name">'+names[state.level]+' <span>('+cfg.levels[state.level]+')</span></span><p>'+plain(cfg.levelDescriptions[state.level])+'</p></div><label class="track-change" for="level-select">Want a different level? <select id="level-select" data-focus="level-select">'+[1,2,3].map(l=>'<option value="'+l+'" '+(l===state.level?'selected':'')+'>'+names[l]+' ('+cfg.levels[l]+')'+(l===recommended?' — recommended':'')+'</option>').join('')+'</select></label>';
  }
- if(step===3){h+='<div class="opts goal-opts">'+opts.interests.map(g=>option({title:g.label,value:g.id,type:'goal',selected:state.goals.includes(g.id),rank:state.goals.indexOf(g.id)+1,multi:true})).join('')+'</div><p class="hint ranking" aria-live="polite">'+state.goals.length+' of 3 selected</p><label class="private-build"><input type="checkbox" id="private-build" '+(state.privateBuild?'checked':'')+'><span>I’d like one-on-one help building something specific to my business or work.</span></label>';ok=state.goals.length===3}
+ if(step===3){h+='<div class="opts goal-opts">'+opts.interests.map(g=>option({title:g.label,value:g.id,type:'goal',selected:state.goals.includes(g.id),rank:state.goals.indexOf(g.id)+1,multi:true})).join('')+'</div><p class="hint ranking" aria-live="polite">'+state.goals.length+' selected (3 max)</p><label class="private-build"><input type="checkbox" id="private-build" '+(state.privateBuild?'checked':'')+'><span>I’d like one-on-one help building something specific to my business or work.</span></label>'}
  if(step===4){h+='<div class="opts tool-opts">'+opts.tools.map(t=>option({title:t.label,value:t.id,type:'tool',selected:state.tools.includes(t.id),multi:true})).join('')+'</div>';next=state.tools.length?'Build my schedule':'Skip &amp; build my schedule'}
  h+='<div class="nav-actions">'+(step===0?'<span></span>':'<button class="btn" data-action="back">Back</button>')+'<div class="right"><button class="btn primary" data-action="next" '+(!ok?'disabled':'')+'>'+next+'</button></div></div>';
  $('wizard').innerHTML=h;restoreFocus(focus);
