@@ -264,7 +264,7 @@ export async function refresh(){
  const [rawUsers,exportJson,exportCsv,listJson]=await Promise.allSettled([
   request('/api/user/list',{format:'json',fields:'id,username,name,url,about,role,avatar,company,position'}),
   request('/api/session/export',{format:'json',custom_data:'Y',strip_html:'Y'}),
-  request('/api/session/export',{format:'csv',custom_data:'Y',strip_html:'Y'}),
+  request('/api/session/export',{format:'csv',custom_data:'Y',strip_html:'N'}),
   request('/api/session/list',{format:'json',custom_data:'Y'})
  ]);
  if(rawUsers.status!=='fulfilled'||exportCsv.status!=='fulfilled')throw new Error('Required Sched export requests failed; no cache updated');

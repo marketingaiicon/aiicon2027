@@ -86,10 +86,13 @@ export function makePlan(data,a,c,options,{lunchOn=true,choices={}}={}){
    const placedLocked=new Set();
    const attachLocked=list=>{list.forEach(s=>placedLocked.add(s.id));return list};
    if(day===1){
-     const master=all.filter(isMasterclass),dr=all.filter(isReadiness);
+     const dr=all.filter(isReadiness);
+     // Sched may rename the opening masterclass and classify it as an ICON Workshop.
+     const openingMaster=s=>isMasterclass(s)||(s.access==='ICON'&&s.subtype==='Workshop'&&dr.some(r=>overlap(s,r)));
+     const master=all.filter(openingMaster);
      const selected=isIcon(a.ticket)&&master.length?(choices.day1==='readiness'&&dr.length?dr[0]:master[0]):dr[0];
-     all.filter(s=>!isReadiness(s)&&!isMasterclass(s)&&!isPlayground(s)&&!isLeveled(s)).forEach(session=>items.push({session}));
-     if(selected)items.push({session:selected,preferredId:isIcon(a.ticket)&&master.length?master[0].id:dr[0]?.id,day1Swap:isIcon(a.ticket)&&master.length&&dr.length?(selected.id===master[0].id?dr[0]:master[0]):null,locked:attachLocked(markedLocked.filter(isMasterclass))});
+     all.filter(s=>!isReadiness(s)&&!openingMaster(s)&&!isPlayground(s)&&!isLeveled(s)).forEach(session=>items.push({session}));
+     if(selected)items.push({session:selected,preferredId:isIcon(a.ticket)&&master.length?master[0].id:dr[0]?.id,day1Swap:isIcon(a.ticket)&&master.length&&dr.length?(selected.id===master[0].id?dr[0]:master[0]):null,locked:attachLocked(markedLocked.filter(openingMaster))});
    }else{
      const fixed=all.filter(s=>!isPlayground(s)&&!isLeveled(s)&&!(['Workshop','Panel'].includes(s.subtype))&&(!isLunch(s)||lunchOn));
      fixed.forEach(session=>items.push({session}));

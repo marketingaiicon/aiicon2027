@@ -56,3 +56,9 @@ html.embed-mode{scroll-behavior:auto}
 .embed-mode .day:last-child{grid-column:auto}
 @media(max-width:600px){.embed-mode main.shell{padding:8px}.embed-mode .panel{padding:19px 15px}.embed-mode .notice{font-size:.78rem;margin-bottom:10px}}
 @media print{.embed-mode main.shell{padding:0}.embed-mode body{background:white}}
+
+/* Public trainer profiles: keep text/links legible and preserve sanitized paragraph breaks. */
+.profile-link{font-size:.82rem;line-height:1.25;font-weight:700;text-decoration:none;color:var(--blue);padding:6px 8px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}
+.profile-link:hover{text-decoration:underline}
+.description p,.bio p{white-space:pre-line;overflow-wrap:anywhere;margin:.65em 0}
+@media(max-width:680px){.trainer-card .position{display:block;overflow-wrap:anywhere}}

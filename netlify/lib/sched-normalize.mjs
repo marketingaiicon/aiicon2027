@@ -6,7 +6,18 @@ const split=(s,separator=/[,;|]/)=>Array.isArray(s)?s.map(val).filter(Boolean):v
 const yes=v=>[true,1,'1','y','yes','true','published','active','public'].includes(typeof v==='string'?v.trim().toLowerCase():v);
 const no=v=>[false,0,'0','n','no','false','unpublished','inactive','private'].includes(typeof v==='string'?v.trim().toLowerCase():v);
 const basicEntities={'&amp;':'&','&quot;':'"','&apos;':"'",'&#39;':"'",'&nbsp;':' ','&lt;':'<','&gt;':'>'};
-export function stripHtml(v){return val(v).replace(/<(script|style|iframe|object|template)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<br\s*\/?>|<\/(?:p|li|h[1-6]|div|tr)>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&(?:amp|quot|apos|nbsp|lt|gt|#39);/gi,m=>basicEntities[m.toLowerCase()]||m).replace(/&#(\d+);/g,(_,n)=>{const x=Number(n);return x<=0x10ffff?String.fromCodePoint(x):''}).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+export function stripHtml(v){
+ return val(v)
+  .replace(/<(script|style|iframe|object|template)\b[^>]*>[\s\S]*?<\/\1>/gi,'')
+  .replace(/<br\s*\/?\s*>/gi,'\n')
+  .replace(/<li\b[^>]*>/gi,'\n• ')
+  .replace(/<\/?(?:p|h[1-6]|div|blockquote|section|ul|ol|hr)\b[^>]*>/gi,'\n\n')
+  .replace(/<\/(?:li|tr)>/gi,'\n')
+  .replace(/<[^>]*>/g,'')
+  .replace(/&(?:amp|quot|apos|nbsp|lt|gt|#39);/gi,m=>basicEntities[m.toLowerCase()]||m)
+  .replace(/&#(\d+);|&#x([\da-f]+);/gi,(_,n,h)=>{const x=n?Number(n):parseInt(h,16);return x<=0x10ffff&&!(x>=0xd800&&x<=0xdfff)?String.fromCodePoint(x):''})
+  .replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim()
+}
 function https(v,{sched=false}={}){try{const u=new URL(val(v));if(u.protocol!=='https:')return '';if(sched&&u.hostname!=='aiicon2027.sched.com')return '';return u.href}catch{return ''}}
 function dateParts(value){
  const s=val(value);if(!s)return null;
@@ -24,11 +35,12 @@ function readSpeaker(value){if(value&&typeof value==='object')return val(value.u
 export function normalizeSched(sessionRows,userRows=[],{source='sched',updatedAt=new Date().toISOString()}={}){
  if(!Array.isArray(sessionRows)||!Array.isArray(userRows))throw new Error('Unexpected Sched response structure');
  const people=new Map(),byName=new Map();
+ const nameKey=name=>val(name).normalize('NFKC').replace(/\s+/g,' ').toLowerCase();
  for(const row of userRows){const r=flatten(row);const role=split(pick(r,'role','roles')).map(lower);
   // No generic attendee personal information is published; retain only confirmed speaker/trainer roles.
   if(role.length&&!role.some(x=>/\b(speaker|trainer|presenter)\b/.test(x)))continue;
   const name=val(pick(r,'name','full name','display name'));const id=val(pick(r,'username','id'))||slug(name);if(!id||!name)continue;
-  const t={id,name,company:stripHtml(pick(r,'company','organization')),position:stripHtml(pick(r,'position','job title')),bio:stripHtml(pick(r,'about','bio')),avatar:https(pick(r,'avatar','photo')),url:https(pick(r,'url','website','linkedin'))};people.set(id,t);byName.set(lower(name),id);
+  const t={id,name,company:stripHtml(pick(r,'company','organization')),position:stripHtml(pick(r,'position','job title')),bio:stripHtml(pick(r,'about','bio')),avatar:https(pick(r,'avatar','photo')),url:https(pick(r,'url','website','linkedin'))};people.set(id,t);const k=nameKey(name);byName.set(k,byName.has(k)&&byName.get(k)!==id?null:id);
  }
  const sessions=[],unknownVisibility=[],unmapped=[];
  for(const [i,row] of sessionRows.entries()){
@@ -46,10 +58,17 @@ export function normalizeSched(sessionRows,userRows=[],{source='sched',updatedAt
   if(!s||!e||s.year!==2027||s.month!==2||s.date<8||s.date>10||e.year!==s.year||e.month!==s.month||e.date!==s.date||e.minutes<=s.minutes)continue;
   const id=val(pick(r,'session_key','id','session_id','key','event_key'))||slug(title)+'-'+s.date+'-'+s.minutes;
   let rawSpeakers=pick(r,'speakers','speaker','speaker names','speaker usernames','presenters');
-  let speakerNames=Array.isArray(rawSpeakers)?rawSpeakers.map(readSpeaker):split(rawSpeakers,/;/);
+  const resolve=name=>people.has(name)?name:byName.get(nameKey(name));
+  const speakerNames=(Array.isArray(rawSpeakers)?rawSpeakers.map(readSpeaker):split(rawSpeakers,/;/)).flatMap(name=>{
+   // Prefer an exact identity, including names with commas or credentials.
+   if(resolve(name))return [name];
+   const parts=split(name,/,/);
+   // Sched's CSV can place multiple names in a single comma-separated cell.
+   // Only split commas when every name resolves to a confirmed profile.
+   return parts.length>1&&parts.every(resolve)?parts:[name];
+  });
   let speakers=speakerNames.map(name=>{
-   if(people.has(name))return name;
-   if(byName.has(lower(name)))return byName.get(lower(name));
+   const resolved=resolve(name);if(resolved)return resolved;
    // CSV exports can omit speaker users: published names can still appear with initials.
    // Avoid accidentally displaying unidentified API user IDs as names.
    if(!/\s/.test(name)&&source==='sched')return null;

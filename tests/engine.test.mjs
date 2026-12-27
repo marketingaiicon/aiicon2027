@@ -58,3 +58,22 @@ for(const d of withChoices)for(const i of d.items)if(i.alternatives?.length){
  check(amended);
 }
 console.log('PASS: locked sessions remain display-only, recommendations respect fit and access, preferred selections persist after a swap.');
+
+// Regression: the real opening-day masterclass is now named "The Future Is Now"
+// and Sched returns Workshop, rather than Masterclass.
+const renamed={...data,sessions:data.sessions.map(s=>s.id==='masterclass'?{...s,id:'renamed-masterclass',title:'The Future Is Now',subtype:'Workshop',level:0,access:'ICON'}:s)};
+const updatedOpts=deriveOptions(renamed.sessions,c);
+for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3]){
+ const p=profile(ticket,level,['AI App Building','Workflow Automation','Sales & Client Growth']);
+ const plan=makePlan(renamed,p,c,updatedOpts);check(plan);
+ if(ticket==='GA'){
+  assert(!list(plan).some(s=>s.id==='renamed-masterclass'));assert(lockedIds(plan).includes('renamed-masterclass'));
+ }else{
+  assert(list(plan).some(s=>s.id==='renamed-masterclass'));
+  assert(!list(plan).some(s=>s.subtype==='Digital Readiness'&&s.day===1));
+  const readiness=makePlan(renamed,p,c,updatedOpts,{choices:{day1:'readiness'}});check(readiness);
+  assert(list(readiness).some(s=>s.subtype==='Digital Readiness'&&s.day===1));
+  assert(!list(readiness).some(s=>s.id==='renamed-masterclass'));
+ }
+}
+console.log('PASS: renamed Sched masterclass and Digital Readiness are mutually exclusive for all ticket tiers and levels.');

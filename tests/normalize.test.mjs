@@ -5,3 +5,17 @@ const result=normalizeSched(rows,[],{source:'csv'});assert.equal(result.sessions
 const a=normalizeSched([{name:'Panel',session_start:'2027-02-09T16:00:00Z',session_end:'2027-02-09T17:00:00Z',session_type:'ICON',session_subtype:'Panel',active:'Y',secret:'N',custom_data:{Track:'Intermediate',Interests:'New Topic',Tools:'Zapier'},speakers:['p1']}],[{username:'p1',name:'A Speaker',role:'speaker',email:'private@example.com',url:'https://www.linkedin.com/in/person'}]);assert.equal(a.sessions[0].start,600);assert.equal(a.sessions[0].level,2);assert.equal(a.sessions[0].subtype,'Panel');assert(!JSON.stringify(a).includes('private@example.com'));assert.equal(a.trainers.length,1);
 assert.throws(()=>normalizeSched([{...rows[0],'Secret?':''}],[],{source:'csv'}));
 console.log('PASS: CSV and API field mapping, CT times, new Panel, visibility exclusion, HTML stripping, no private contact data.');
+
+const speakers=[
+ {username:'devon',name:'Divine Devon',role:'speaker',avatar:'https://avatars.sched.co/one.jpg'},
+ {username:'staci',name:'Staci Williams',role:'trainer'},
+ {username:'credential',name:'Jane Example, PhD',role:'presenter'},
+ {username:'attendee',name:'Attendee Private',role:'attendee',about:'private bio'}
+];
+const coTaught=normalizeSched([{...rows[0],Speakers:'Divine Devon, Staci Williams',Description:'<h2>Overview</h2><p>First paragraph.</p><p>Second paragraph.</p><ul><li>One</li><li>Two</li></ul><script>alert(1)</script>'},{...rows[0],Title:'Another workshop',Speakers:'Jane Example, PhD'}],speakers,{source:'csv'});
+assert.deepEqual(coTaught.sessions[0].speakers,['devon','staci']);
+assert.deepEqual(coTaught.sessions[1].speakers,['credential']);
+assert.equal(coTaught.trainers.length,3);
+assert(!JSON.stringify(coTaught).includes('private bio'));
+assert.equal(coTaught.sessions[0].description,'Overview\n\nFirst paragraph.\n\nSecond paragraph.\n\n• One\n\n• Two');
+console.log('PASS: comma-delimited confirmed co-presenters, exact names with credentials, formatted plain-text descriptions, and attendee exclusion.');
