@@ -181,10 +181,11 @@ function renderPlan(keepFocus=false){
  const lunchEvents=data.sessions.filter(s=>eligible(s,state.ticket)&&isLunch(s)&&[2,3].includes(s.day));
  h+='<div class="toolbar">'+(isIcon(state.ticket)&&lunchEvents.length?'<label class="lunch-control"><input type="checkbox" id="lunch-toggle" '+(lunchOn?'checked':'')+' data-focus="lunch-toggle"><span>Include the ICON Luncheon<small>'+plain(lunchEvents.map(s=>'Day '+s.day+': '+timeRange(s)).join(' · '))+'</small></span></label>':'<span></span>')+'<div class="actions"><button class="btn" data-action="print">Print / save as PDF</button><button class="btn" data-action="copy">Copy my plan</button><button class="btn" data-action="restart">Start over</button><a class="btn" href="'+attr(cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer">Open Sched</a></div></div><div class="days">';
  for(const day of plan){
-  h+='<section class="day" aria-label="'+attr(cfg.days[day.day])+'"><div class="day-header"><h3>'+plain(cfg.days[day.day])+'</h3><small>'+(day.day===1?'Opening day':'Workshops')+'</small></div><div class="slots">';
+  h+='<section class="day" aria-label="'+attr(cfg.days[day.day])+'"><div class="day-header"><h3>'+plain(cfg.days[day.day])+'</h3><small>'+(day.day===1?'Opening day':'Workshops')+'</small></div>';
+  if(day.playground.length)h+='<aside class="empty playground-hours"><strong>Digital Playground hours</strong>'+day.playground.map(s=>plain(playgroundHours(s))).join('<br>')+'</aside>';
+  h+='<div class="slots">';
   for(const item of day.items)h+=renderPlanItem(item);
   h+=lockedList(day.otherLocked,true);
-  if(day.playground.length)h+='<aside class="empty"><strong>Digital Playground hours</strong>'+day.playground.map(s=>plain(timeRange(s)+' · '+s.room)).join('<br>')+'</aside>';
   if(!day.items.length)h+='<div class="empty">No sessions are currently available for this day.</div>';
   h+='</div></section>';
  }
@@ -201,7 +202,10 @@ $('result').addEventListener('click',async e=>{
  if(a==='copy'){const txt=['AI ICON 2027 — '+ticketName()+' / '+cfg.levels[state.level],...plan.map(d=>plainTextDay(d)),state.ticket==='PREMIER'?'Includes two private, 90-minute workshops with Premier trainers of your choice. Book two trainers or the same trainer twice.':'','Official schedule: '+cfg.schedUrl].filter(Boolean).join('\n\n');try{await navigator.clipboard.writeText(txt);notify('Your plan is copied.')}catch{const el=document.createElement('textarea');el.value=txt;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();const copied=document.execCommand('copy');el.remove();if(copied)notify('Your plan is copied.');else{window.prompt('Copy your schedule:',txt)}}}
  if(a==='restart'){state={ticket:null,level:null,goals:[],tools:[],privateBuild:false};selectedTicket=null;questionIndex=0;step=0;resetAnswers();lunchOn=true;choices={};completed=false;$('result').hidden=true;$('wizard').hidden=false;renderWizard();$('step-heading').focus({preventScroll:true});scrollToAssessment($('wizard'));}
 });
-function plainTextDay(d){return cfg.days[d.day]+'\n'+d.items.map(i=>i.open?i.block+': Open time — Digital Playground (Ballroom B)':timeRange(i.session)+' · '+i.session.room+' — '+i.session.title+(speakerNames(i.session).length?' ('+speakerNames(i.session).join(' + ')+')':'')+(i.session.url?'\n'+i.session.url:'')).join('\n')+(d.playground.length?'\nDigital Playground: '+d.playground.map(timeRange).join(', '):'')}
+function playgroundHours(s){return timeRange(s)+(s.room?' · '+s.room:'')}
+function plainTextDay(d){
+ return [cfg.days[d.day],...(d.playground.length?['Digital Playground hours: '+d.playground.map(playgroundHours).join('; ')]:[]),...d.items.map(i=>i.open?i.block+': Open time — Digital Playground (Ballroom B)':timeRange(i.session)+' · '+i.session.room+' — '+i.session.title+(speakerNames(i.session).length?' ('+speakerNames(i.session).join(' + ')+')':'')+(i.session.url?'\n'+i.session.url:''))].join('\n');
+}
 const initials=n=>n.replace(/^Dr\.\s*/i,'').replace(/"[^"]*"/g,'').trim().split(/\s+/).map(x=>x.charAt(0)).filter(Boolean).filter((_,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
 function avatar(t){const u=safeUrl(t.avatar);return '<div class="avatar"><span>'+plain(initials(t.name))+'</span>'+(u?'<img src="'+attr(u)+'" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" hidden>':'')+'</div>'}
 function applyAvatars(container){for(const img of container.querySelectorAll('.avatar img')){const loaded=()=>{img.hidden=false;img.previousElementSibling.hidden=true};if(img.complete&&img.naturalWidth)loaded();else img.addEventListener('load',loaded,{once:true})}}
