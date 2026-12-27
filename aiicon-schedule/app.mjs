@@ -2,6 +2,7 @@ import {isIcon,eligible,isReadiness,isLunch,fmt,timeRange,assessScore,assessLeve
 import {profileIcon,shortDescription} from './trainer-profile.mjs';
 import {formatWorkshopDescription,cleanDescriptionText,descriptionListsTools} from './session-description.mjs';
 import {cardMatches} from './session-card.mjs';
+import {formatPlanText} from './plan-export.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
@@ -200,13 +201,18 @@ $('result').addEventListener('click',async e=>{
  if(a==='day1'){const target=btn.dataset.sessionTarget;choices.day1=btn.dataset.target;renderPlan();const item=[...$('result').querySelectorAll('[data-session]')].find(x=>x.dataset.session===target);if(item){item.tabIndex=-1;item.focus({preventScroll:true})}notify('Opening-day session swapped.')}
  if(a==='preview-ticket'){state.ticket=btn.dataset.target;choices={};renderPlan();$('result-heading').focus({preventScroll:true});scrollToAssessment($('result'));}
  if(a==='print')window.print();
- if(a==='copy'){const txt=['AI ICON 2027 — '+ticketName()+' / '+cfg.levels[state.level],...plan.map(d=>plainTextDay(d)),state.ticket==='PREMIER'?'Includes two private, 90-minute workshops with Premier trainers of your choice. Book two trainers or the same trainer twice.':'','Official schedule: '+cfg.schedUrl].filter(Boolean).join('\n\n');try{await navigator.clipboard.writeText(txt);notify('Your plan is copied.')}catch{const el=document.createElement('textarea');el.value=txt;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();const copied=document.execCommand('copy');el.remove();if(copied)notify('Your plan is copied.');else{window.prompt('Copy your schedule:',txt)}}}
+ if(a==='copy'){
+  const txt=formatPlanText(plan,cfg,state,speakerNames);
+  const copied=()=>{notify('Your plan is copied.');btn.textContent='Copied!';setTimeout(()=>{if(btn.isConnected)btn.textContent='Copy my plan'},2200)};
+  try{await navigator.clipboard.writeText(txt);copied()}catch{
+   const el=document.createElement('textarea');el.value=txt;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();let ok=false;
+   try{ok=document.execCommand('copy')}catch{}finally{el.remove();btn.focus({preventScroll:true})}
+   if(ok)copied();else window.prompt('Copy your schedule:',txt);
+  }
+ }
  if(a==='restart'){state={ticket:null,level:null,goals:[],tools:[],privateBuild:false};selectedTicket=null;questionIndex=0;step=0;resetAnswers();lunchOn=true;choices={};completed=false;$('result').hidden=true;$('wizard').hidden=false;renderWizard();$('step-heading').focus({preventScroll:true});scrollToAssessment($('wizard'));}
 });
 function playgroundHours(s){return timeRange(s)+(s.room?' · '+s.room:'')}
-function plainTextDay(d){
- return [cfg.days[d.day],...(d.playground.length?['Digital Playground hours: '+d.playground.map(playgroundHours).join('; ')]:[]),...d.items.map(i=>i.open?i.block+': Open time — Digital Playground (Ballroom B)':timeRange(i.session)+' · '+i.session.room+' — '+i.session.title+(speakerNames(i.session).length?' ('+speakerNames(i.session).join(' + ')+')':'')+(i.session.url?'\n'+i.session.url:''))].join('\n');
-}
 const initials=n=>n.replace(/^Dr\.\s*/i,'').replace(/"[^"]*"/g,'').trim().split(/\s+/).map(x=>x.charAt(0)).filter(Boolean).filter((_,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
 function avatar(t){const u=safeUrl(t.avatar);return '<div class="avatar"><span>'+plain(initials(t.name))+'</span>'+(u?'<img src="'+attr(u)+'" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" hidden>':'')+'</div>'}
 function applyAvatars(container){for(const img of container.querySelectorAll('.avatar img')){const loaded=()=>{img.hidden=false;img.previousElementSibling.hidden=true};if(img.complete&&img.naturalWidth)loaded();else img.addEventListener('load',loaded,{once:true})}}

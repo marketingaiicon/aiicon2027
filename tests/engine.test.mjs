@@ -97,3 +97,27 @@ for(const source of sources){
  assert.equal(upgradeRecommendation(source,{...profile('GA',1,[]),privateBuild:true},c,options).ticket,'PREMIER');
 }
 console.log('PASS: zero through three optional goals for all ticket tiers and levels, with or without tools; private-workshop recommendation remains independent.');
+
+// The copied plan is the actual selected itinerary, with portable plain-text links.
+const {formatPlanText}=await import('../aiicon-schedule/plan-export.mjs');
+const exportedSource=sources.at(-1),exportedOptions=deriveOptions(exportedSource.sessions,c);
+const exportProfile=profile('GA',1,[]);
+const exportPlan=makePlan(exportedSource,exportProfile,c,exportedOptions);
+const swappable=exportPlan.flatMap(d=>d.items).find(i=>i.alternatives?.length);
+const swapped=swappable?makePlan(exportedSource,exportProfile,c,exportedOptions,{choices:{[swappable.key]:swappable.alternatives[0].id}}):exportPlan;
+const namesFor=s=>(s.speakers||[]).map(id=>exportedSource.trainers.find(t=>t.id===id)?.name).filter(Boolean);
+const copiedText=formatPlanText(swapped,c,exportProfile,namesFor);
+assert.match(copiedText,/AI ICON 2027 — General Admission \/ Beginner/);
+assert.equal((copiedText.match(/Digital Playground hours:/g)||[]).length,2);
+assert.match(copiedText,/Day 2[^\n]*\nDigital Playground hours:[^\n]*\n\n/);
+for(const session of list(swapped)){
+ assert(copiedText.includes(session.title));
+ if(session.url)assert(copiedText.includes('\n  Session link: '+session.url));
+}
+if(swappable)assert(copiedText.includes(swappable.alternatives[0].title)&&!copiedText.includes(swappable.session.title));
+for(const locked of exportedSource.sessions.filter(s=>s.access==='ICON'))if(locked.url)assert(!copiedText.includes(locked.url));
+assert.match(copiedText,/Session link: https:\/\/[^\n]+\n\n/);
+assert(copiedText.endsWith('Official schedule: '+c.schedUrl));
+const premierExport=profile('PREMIER',3,[]);
+assert.match(formatPlanText(makePlan(exportedSource,premierExport,c,exportedOptions,{lunchOn:false}),c,premierExport,namesFor),/two private, 90-minute workshops/);
+console.log('PASS: readable copied schedule with labeled indented links, blank lines, selected/swapped sessions only, Playground first, and Premier note.');
