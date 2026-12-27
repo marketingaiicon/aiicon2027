@@ -39,12 +39,14 @@ async function load(){
   cfg=await json('/aiicon-schedule/config.json');
   data=null;
   if(cfg.liveEndpoint){try{const d=await json(cfg.liveEndpoint);if(Array.isArray(d.sessions)&&Array.isArray(d.trainers)&&d.sessions.length)data=d;}catch{}}
+  // Temporary verified public snapshot for this review branch; prefer fresh Sched data.
+  if(!data&&location.hostname.endsWith('--aiicon2027.netlify.app')){try{const d=await json('/aiicon-schedule/review-snapshot.json');if(d.source==='snapshot'&&Array.isArray(d.sessions)&&Array.isArray(d.trainers)&&d.sessions.length)data=d;}catch{}}
   if(!data)data=await json('/aiicon-schedule/schedule.json');
   if(!Array.isArray(data.sessions)||!Array.isArray(data.trainers))throw new Error('Invalid schedule');
   trainerMap=new Map(data.trainers.map(t=>[t.id,t]));opts=deriveOptions(data.sessions,cfg);
   const notice=$('source-notice');
   if(data.source==='preview'){notice.textContent='Preview · Using the December 11 schedule snapshot. The official schedule is on Sched; live sync and unconfirmed details are pending.'}
-  else{notice.classList.add('live');const date=new Date(data.updatedAt);const stamp=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'}).format(date);notice.textContent=(data.source==='csv'?'Schedule export':'Sched schedule data')+(stamp?' · Updated '+stamp+' CT':'')+(data.stale?' · Refresh delayed; showing the last available schedule.':'');}
+  else{notice.classList.add('live');const date=new Date(data.updatedAt);const stamp=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'}).format(date);notice.textContent=(data.source==='snapshot'?'Sched snapshot':data.source==='csv'?'Schedule export':'Sched schedule data')+(stamp?' · '+(data.source==='snapshot'?'Captured ':'Updated ')+stamp+' CT':'')+(data.source==='snapshot'?' · Preview only; live refresh pending.':data.stale?' · Refresh delayed; showing the last available schedule.':'');}
   steps=[
    {q:'Which ticket are you considering?',h:'Choose the pass you have or plan to buy. We’ll suggest a different one if it better fits your goals.'},
    {q:'',h:''},
