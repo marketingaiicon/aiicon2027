@@ -121,3 +121,18 @@ assert(copiedText.endsWith('Official schedule: '+c.schedUrl));
 const premierExport=profile('PREMIER',3,[]);
 assert.match(formatPlanText(makePlan(exportedSource,premierExport,c,exportedOptions,{lunchOn:false}),c,premierExport,namesFor),/two private, 90-minute workshops/);
 console.log('PASS: readable copied schedule with labeled indented links, blank lines, selected/swapped sessions only, Playground first, and Premier note.');
+
+const {formatPrintPlan}=await import('../aiicon-schedule/plan-export.mjs');
+const printHtml=formatPrintPlan(swapped,c,exportProfile,namesFor);
+assert.match(printHtml,/AI ICON 2027 · My Schedule/);
+assert.match(printHtml,/All times Central/);
+assert.equal((printHtml.match(/class="print-day"/g)||[]).length,3);
+assert.equal((printHtml.match(/class="print-playground"/g)||[]).length,2);
+for(const s of list(swapped))if(s.url)assert(printHtml.includes('href="'+s.url+'"'));
+for(const s of exportedSource.sessions.filter(s=>s.access==='ICON'))if(s.url)assert(!printHtml.includes(s.url));
+assert(!/You have options|Select this session|Copy my plan|Start over|Recommended/.test(printHtml));
+const injected={day:1,playground:[],items:[{session:{title:'<img src=x>',room:'R & R',start:600,end:660,url:'javascript:alert(1)',speakers:[]}}]};
+const safePrint=formatPrintPlan([injected],c,exportProfile,()=>['<unsafe>']);
+assert(!safePrint.includes('<img')&&!safePrint.includes('javascript:')&&!safePrint.includes('<unsafe>'));
+assert(safePrint.includes('&lt;img src=x&gt;')&&safePrint.includes('&lt;unsafe&gt;'));
+console.log('PASS: print-only itinerary contains eligible selected sessions, direct HTTPS links, Playground hours, and safely escaped source text.');

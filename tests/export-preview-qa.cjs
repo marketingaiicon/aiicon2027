@@ -60,7 +60,9 @@ async function main(){
   const {execFileSync}=require('node:child_process');
   const content=execFileSync('pdftotext',['-layout',target,'-'],{encoding:'utf8'});fs.writeFileSync(path.join(out,ticket+'-print.txt'),content);
   const normalized=execFileSync('pdftotext',[target,'-'],{encoding:'utf8'}).replace(/\s+/g,' ');
-  console.log('PRINT',ticket,execFileSync('pdfinfo',[target],{encoding:'utf8'}).split('\n').find(s=>s.startsWith('Pages:')));
+  const info=execFileSync('pdfinfo',[target],{encoding:'utf8'});const pages=Number(info.match(/Pages:\s+(\d+)/)[1]);console.log('PRINT',ticket,'pages:',pages);assert(pages>=1&&pages<=2,'unexpected page count');
+  const pdfUrls=execFileSync('pdfinfo',['-url',target],{encoding:'utf8'});
+  for(const id of selected)assert(pdfUrls.includes(byId.get(id).url),'PDF missing clickable URL '+byId.get(id).title);
   console.log('PRINT TEXT',content.slice(0,1800));
   for(const id of selected){const title=byId.get(id).title;assert(normalized.includes(title),'printed plan missing '+title)}
   for(const id of excluded){const session=byId.get(id);const title=session?.title||id;if(title&&!snapshot.sessions.some(x=>selected.includes(x.id)&&x.title===title))assert(!normalized.includes(title),'unselected/locked printed '+title)}
@@ -69,9 +71,24 @@ async function main(){
   if(ticket==='PREMIER')assert.match(normalized,/two private, 90-minute workshops/);
   if(ticket==='ICON')assert(!/ICON Luncheon/.test(normalized));
   console.log('PASS actual embedded PDF',ticket);
-  const prefix=path.join(out,ticket+'-print');execFileSync('pdftoppm',['-png','-r','82',target,prefix]); 
+  const prefix=path.join(out,ticket+'-print');execFileSync('pdftoppm',['-jpeg','-scale-to','1050','-jpegopt','quality=78',target,prefix]);
+  for(const image of fs.readdirSync(out).filter(x=>x.startsWith(ticket+'-print-')&&x.endsWith('.jpg'))){
+   const b64=fs.readFileSync(path.join(out,image)).toString('base64');
+   b64.match(/.{1,3000}/g).forEach((chunk,i)=>console.log('QA_PDF_IMAGE:'+image+':'+i+':'+chunk));
+  } 
 
  }
-  }finally{await context.close().catch(()=>{})}
+ await page.setViewportSize({width:390,height:844});await page.goto(origin+'/?theme=dark#assessment');
+ let mobile=page.frameLocator('#schedule-builder-frame');await build(mobile,'GA',0,0);
+ assert.equal(await mobile.locator('html').getAttribute('data-theme'),'dark');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile homepage overflow');
+ assert(await mobile.locator('html').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'mobile result overflow');
+ await page.locator('.inline-assessment-intro a').click();
+ await page.locator('.trainer-card button').first().click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ assert(await page.locator('#trainer-dialog').isVisible());assert(await page.locator('#trainer-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'mobile trainer profile overflow');
+ await page.locator('#trainer-dialog .schedule-return-pill').click();await page.frameLocator('#schedule-builder-frame').locator('[data-type="ticket"]').first().waitFor();
+ assert(page.url().includes('theme=dark#assessment'));
+ console.log('PASS mobile dark 390px: embedded schedule, trainer profile and homepage return with no horizontal overflow');
+ }finally{await context.close().catch(()=>{})}
 }
 main().catch(e=>{console.error(e);process.exit(1)})

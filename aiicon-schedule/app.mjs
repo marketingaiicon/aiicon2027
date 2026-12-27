@@ -2,7 +2,7 @@ import {isIcon,eligible,isReadiness,isLunch,fmt,timeRange,assessScore,assessLeve
 import {profileIcon,shortDescription} from './trainer-profile.mjs';
 import {formatWorkshopDescription,cleanDescriptionText,descriptionListsTools} from './session-description.mjs';
 import {cardMatches} from './session-card.mjs';
-import {formatPlanText} from './plan-export.mjs';
+import {formatPlanText,formatPrintPlan} from './plan-export.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
@@ -192,6 +192,7 @@ function renderPlan(keepFocus=false){
   h+='</div></section>';
  }
  h+='</div><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the sessions you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview session links and Digital Playground hours are pending confirmation.':'')+'</p>';
+ h+=formatPrintPlan(plan,cfg,state,speakerNames);
  $('result').innerHTML=h;restoreFocus(focus);
 }
 $('result').addEventListener('change',e=>{if(e.target.id==='lunch-toggle'){lunchOn=e.target.checked;choices={...choices,day1:choices.day1};for(const k of Object.keys(choices))if(k!=='day1')delete choices[k];renderPlan(true)}});
