@@ -36,7 +36,7 @@ const excerpt=shortDescription('A workshop description. '.repeat(20));assert(exc
 const words=shortDescription('A longer description without punctuation '.repeat(20));assert(words.length<=241);assert(words.endsWith('…'));
 console.log('PASS: one professional icon, LinkedIn priority, secure website fallback, escaped label, missing URL and compact session excerpts.');
 
-const {linkedinProfileUrl,publicDirectoryUsernames,extractPublicLinkedIn,enrichPublicLinkedIn}=await import('../netlify/lib/sched-public-social.mjs');
+const {linkedinProfileUrl,publicDirectoryUsernames,extractPublicLinkedIn,enrichPublicLinkedIn,enrichExportLinkedIn}=await import('../netlify/lib/sched-public-social.mjs');
 const publicProfile=(name,link)=>`<div class="user-profile__container"><h2 class="user-profile__name">${name}</h2><div id="user-profile__social" class="user-profile__social"><h3>Find me on</h3><div class="user-profile__social-grid"><div class="social-profile facebook"><a href="https://facebook.com/example">Facebook</a></div><div class="social-profile linkedin"><a target="_blank" href="${link}"><img alt="LinkedIn">LinkedIn</a></div></div></div></div><p><a href="https://www.linkedin.com/in/other">Bio link</a></p>`;
 const known='https://www.linkedin.com/in/test-speaker/';
 assert.equal(extractPublicLinkedIn(publicProfile('Test Speaker',known),'Test Speaker'),known);
@@ -53,7 +53,7 @@ assert.deepEqual([...publicDirectoryUsernames('<a href="speaker/speaker.1">Publi
 const publicData={sessions:[{published:true,secret:false,access:'General Admission',speakers:['speaker.1','speaker.2','removed','timeout']},{published:true,secret:true,access:'ICON',speakers:['hidden']},{published:true,secret:false,access:'Volunteer',speakers:['volunteer']}],trainers:[{id:'speaker.1',name:'Test Speaker',url:'https://example.com/'},{id:'speaker.2',name:'Website Only',url:'https://valid.example/'},{id:'removed',name:'Removed',url:''},{id:'timeout',name:'Unavailable',url:'https://fallback.example/'},{id:'hidden',name:'Hidden',url:''},{id:'volunteer',name:'Volunteer',url:''}]};
 const calls=[];
 const diagnostic=await enrichPublicLinkedIn(publicData,{fetcher:async(url,options)=>{
- calls.push(url);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');assert(!options.headers.Authorization);
+ calls.push(url);assert.equal(options.credentials,'omit');assert.equal(options.redirect,'manual');assert(!options.headers.Authorization);
  if(url.endsWith('/directory/speakers'))return new Response('<a href="speaker/speaker.1">Public</a><a href="/speaker/speaker.2">Second</a><a href="/speaker/timeout">Third</a><a href="/speaker/hidden">Hidden</a>',{headers:{'content-type':'text/html'}});
  if(url.endsWith('/speaker/timeout'))throw Error('network unavailable');
  const body=url.endsWith('/speaker/speaker.1')?publicProfile('Test Speaker',known):publicProfile('Website Only','').replace('class="social-profile linkedin"','class="social-profile other"');
@@ -63,3 +63,12 @@ assert.equal(diagnostic.linkedinFound,1);assert.equal(diagnostic.directoryMatche
 assert.equal(publicData.trainers[0].url,known);assert.equal(publicData.trainers[1].url,'https://valid.example/');assert.equal(publicData.trainers[3].url,'https://fallback.example/');
 assert(!calls.some(url=>/\/(hidden|removed|volunteer)$/.test(url)));
 console.log('PASS: public LinkedIn only for matched listed public-session speakers, verified identity, HTTPS profile URL, website fallback and failure isolation.');
+
+const roleData={sessions:[{published:true,secret:false,access:'ICON',speakers:['speaker1','speaker2','speaker3','speaker4']},{published:false,secret:true,access:'ICON',speakers:['hidden']}],trainers:[{id:'speaker1',name:'First Person',url:'https://website.example/'},{id:'speaker2',name:'Second Person',url:''},{id:'speaker3',name:'Third Person',url:''},{id:'speaker4',name:'Fourth Person',url:''},{id:'hidden',name:'Hidden User',url:''}]};
+const roleResult=enrichExportLinkedIn(roleData,[{username:'speaker1',name:'First Person',privacy_mode:'0',linkedin_url:known},{username:'speaker2',name:'Wrong Name',linkedin:known},{username:'speaker3',name:'Third Person',privacy_mode:'1',social_profiles:{linkedin:{url:known}}},{username:'speaker4',name:'Fourth Person',about:known},{username:'hidden',name:'Hidden User',linkedin:known}]);
+assert.equal(roleResult.linkedinFound,2);assert.equal(roleResult.linkedinApplied,1);assert.equal(roleResult.privacyUnverified,1);assert.equal(roleResult.matched,3);assert.equal(roleData.trainers[0].url,known);assert.equal(roleData.trainers[1].url,'');assert.equal(roleData.trainers[2].url,'');assert.equal(roleData.trainers[3].url,'');assert.equal(roleData.trainers[4].url,'');
+const directoryBlocked=await enrichPublicLinkedIn(publicData,{fetcher:async()=>new Response('Forbidden',{status:403,headers:{'content-type':'text/html'}})});
+assert.equal(directoryBlocked.directoryStatus,403);assert.equal(directoryBlocked.directoryOutcome,'http_403');assert.equal(directoryBlocked.profilesChecked,0);
+const directoryRedirect=await enrichPublicLinkedIn(publicData,{fetcher:async()=>new Response(null,{status:302,headers:{location:'https://aiicon2027.sched.com/login'}})});
+assert.equal(directoryRedirect.directoryStatus,302);assert.equal(directoryRedirect.directoryOutcome,'redirect');assert.equal(directoryRedirect.profilesChecked,0);
+console.log('PASS: optional role export uses exact verified identities and explicit LinkedIn fields; denied/redirected public pages are not followed.');
