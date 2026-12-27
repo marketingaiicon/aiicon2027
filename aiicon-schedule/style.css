@@ -138,11 +138,9 @@ html.embed-mode{scroll-behavior:auto}
 .choice-alternatives{gap:9px;margin-top:10px}
 .locked-option .lock-access{margin-bottom:10px}
 .locked-option .session-time,.locked-option .session-room,.locked-option .m{color:#636e65}
-.session-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:3px 12px;margin-top:14px;padding-top:7px;border-top:1px solid #e3e9e3}
-.session-actions .det{flex:1 1 auto;min-width:0;margin:0}
-.session-actions .det[open]{flex-basis:100%}
+.session-actions{margin-top:13px;padding-top:6px;border-top:1px solid #e3e9e3}
+.session-actions .det{min-width:0;margin:0}
 .session-actions .det summary{min-height:32px;padding:6px 0;font-size:.84rem;line-height:1.45;font-weight:700}
-.session-actions .sched-link{display:inline-flex;align-items:center;min-height:32px;margin:0;font-size:.84rem;line-height:1.45}
 .session-detail-body{font-size:.88rem;line-height:1.6;color:#3e4941;padding:2px 0 5px}
 .session-detail-body .description p{margin:7px 0 10px}
 /* Keep actual matches visible; use quiet, separate text for matched tools. */
