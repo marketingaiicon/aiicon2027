@@ -44,3 +44,28 @@ assert.equal(shortDescription('A short description.'),'A short description.');
 const excerpt=shortDescription('A workshop description. '.repeat(20));assert(excerpt.length<=240);assert(excerpt.startsWith('A workshop description.'));
 const words=shortDescription('A longer description without punctuation '.repeat(20));assert(words.length<=241);assert(words.endsWith('…'));
 console.log('PASS: only Sched URL, generic external-link icon, new-tab safety, escaped label and URL, no social fallback, missing URL, compact session excerpts.');
+
+const {descriptionBlocks,formatWorkshopDescription,cleanDescriptionText,descriptionListsTools}=await import('../aiicon-schedule/session-description.mjs');
+const flattened="Intro.Who It's ForBusiness owners.What You'll Walk Away With- A plan.- Your own tool.What You'll NeedYour laptop.Tool(s):ChatGPT";
+assert.deepEqual(descriptionBlocks(flattened),[
+ {type:'paragraph',text:'Intro.'},
+ {type:'heading',text:"Who It's For"},
+ {type:'paragraph',text:'Business owners.'},
+ {type:'heading',text:"What You'll Walk Away With"},
+ {type:'list',items:['A plan.','Your own tool.']},
+ {type:'heading',text:"What You'll Need"},
+ {type:'paragraph',text:'Your laptop.'},
+ {type:'heading',text:'Tool(s):'},
+ {type:'paragraph',text:'ChatGPT'}
+]);
+assert.equal(formatWorkshopDescription("Who's it for:Anyone. Bring your laptop."),'<h5 class="description-heading">Who&#39;s it for:</h5><p>Anyone. Bring your laptop.</p>');
+assert.equal(cleanDescriptionText('SUMMARYIn this session, you will learn. LEARNING OUTCOMESIn this session, participants will:● Learn things.● Make things.',{omitLeadingSummary:true}),'In this session, you will learn.\n\nLEARNING OUTCOMES\n\nIn this session, participants will:\n\n• Learn things.\n• Make things.');
+assert.equal(cleanDescriptionText("You'll leave with a reusable plan. It includes tools."),"You'll leave with a reusable plan. It includes tools.");
+assert.equal(cleanDescriptionText('A first sentence.Next is a second,connected sentence.'),'A first sentence. Next is a second, connected sentence.');
+assert.equal(cleanDescriptionText('See https://example.com/a,b for more.'),'See https://example.com/a,b for more.');
+assert.equal(cleanDescriptionText('Use AI.AI can help.'),'Use AI. AI can help.');
+assert.equal(descriptionListsTools(flattened),true);
+assert.equal(descriptionListsTools('You will learn to use tools.'),false);
+assert(!formatWorkshopDescription("Overview:<img src=x onerror=alert(1)>").includes('<img'));
+assert.match(formatWorkshopDescription("Overview:<img src=x onerror=alert(1)>"),/&lt;img/);
+console.log('PASS: recognizable section labels, restored spacing, explicit bullet lists, cleaner trainer excerpts, no accidental HTML rendering or URL alteration.');

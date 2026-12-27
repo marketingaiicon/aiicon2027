@@ -1,5 +1,6 @@
 import {isIcon,eligible,isReadiness,isLunch,fmt,timeRange,assessScore,assessLevel,deriveOptions,makePlan,upgradeRecommendation} from './engine.mjs';
 import {profileIcon,shortDescription} from './trainer-profile.mjs';
+import {formatWorkshopDescription,cleanDescriptionText,descriptionListsTools} from './session-description.mjs';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
@@ -126,24 +127,37 @@ $('wizard').addEventListener('click',e=>{
 function speakerNames(s){return (s.speakers||[]).map(id=>trainerMap.get(id)?.name).filter(Boolean)}
 function tags(s){let h='';if(s.level)h+='<span class="tag '+levelClass[s.level]+'">'+plain(cfg.levels[s.level])+'</span>';if(s.access==='ICON')h+='<span class="tag icon">ICON &amp; Premier ICON</span>';else if(!s.level)h+='<span class="tag">Open to all</span>';if(s.company)h+='<span class="tag">'+plain(s.company)+'</span>';return h}
 function schedLink(s){const direct=safeUrl(s.url);return '<a class="sched-link" href="'+attr(direct||cfg.schedUrl)+'" target="_blank" rel="noopener">'+(direct?'View / add on Sched':'Open Sched')+'</a>'}
+// Consistent, glanceable card hierarchy across selected, alternative and locked sessions.
+function sessionWhen(s,{date=false}={}){
+ return '<span class="session-when"><span class="t session-time">'+(date?plain(cfg.days[s.day])+' · ':'')+plain(timeRange(s))+'</span>'+(s.room?'<span class="session-room">'+plain(s.room)+'</span>':'')+'</span>';
+}
+function sessionByline(names,tag){
+ if(!names.length&&!tag)return '';
+ return '<span class="session-byline">'+(names.length?'<span class="m">'+plain(names.join(' + '))+'</span>':'')+(tag?'<span class="tags">'+tag+'</span>':'')+'</span>';
+}
 function slot(s,{extra='',detailOpen=false,date=false,coTrainer=null,choice=false,preferred=false}={}){
  const read=isReadiness(s),title=s.title;const names=coTrainer!==null?speakerNames(s).filter(n=>n!==trainerMap.get(coTrainer)?.name):speakerNames(s);
  let tag=tags(s);if(coTrainer!==null&&names.length)tag+='<span class="tag">Co-taught with '+plain(names.join(', '))+'</span>';
- const desc=paragraphs(s.description||'Description coming soon.');
+ const desc=formatWorkshopDescription(s.description||'Description coming soon.');
  const hasTools=Array.isArray(s.tools)?s.tools.length>0:!!s.tools;
- const hasDetail=s.level||s.description||hasTools||read;
- const detail=hasDetail?'<details class="det" '+(detailOpen?'open':'')+'><summary>'+(s.level?'About this workshop':'About this session')+'</summary><div class="description">'+desc+'</div>'+(hasTools?'<p><b>Tools:</b> '+plain(Array.isArray(s.tools)?s.tools.join(', '):s.tools)+'</p>':'')+'</details>':'';
- return '<article class="slot '+(s.access==='ICON'?'icon':levelClass[s.level]||'')+(choice?' choice-selected':'')+'" data-session="'+attr(s.id)+'"'+(choice?' tabindex="-1" aria-label="Selected: '+attr(s.title)+'"':'')+'>'+(choice?'<div class="choice-state"><span class="radio-mark checked" aria-hidden="true"></span><strong>Selected</strong>'+(preferred?'<span class="recommended-tag">Recommended</span>':'')+'</div>':'')+'<div class="t">'+(date?plain(cfg.days[s.day])+' · ':'')+plain(timeRange(s))+(s.room?' · '+plain(s.room):'')+'</div><h4 class="n">'+plain(title)+'</h4>'+(coTrainer===null&&names.length?'<div class="m">'+plain(names.join(' + '))+'</div>':'')+'<div class="tags">'+tag+'</div>'+(s.why?.length?'<p class="why">✓ '+plain(s.why.join(' · '))+'</p>':'')+detail+schedLink(s)+extra+'</article>';
+ const reasons=(s.why||[]).filter(Boolean);
+ const hasDetail=s.level||s.description||hasTools||read||reasons.length;
+ const sentence=reason=>plain(reason.charAt(0).toUpperCase()+reason.slice(1));
+ const matchedTools=reasons.filter(reason=>/^uses\s/i.test(reason));
+ const fitReasons=reasons.filter(reason=>!/^uses\s/i.test(reason));
+ const match=reasons.length?'<div class="session-fit-summary">'+(fitReasons.length?'<div class="fit-reasons"><span class="fit-check" aria-hidden="true">✓</span><div>'+fitReasons.map(reason=>'<p>'+sentence(reason)+'</p>').join('')+'</div></div>':'')+matchedTools.map(reason=>'<p class="matched-tools">'+sentence(reason)+'</p>').join('')+'</div>':'';
+ const detail=hasDetail?'<details class="det" '+(detailOpen?'open':'')+'><summary>'+(s.level?'About this workshop':'About this session')+'</summary><div class="session-detail-body"><div class="description">'+desc+'</div>'+(hasTools&&!descriptionListsTools(s.description)?'<p class="session-tools"><b>Tools:</b> '+plain(Array.isArray(s.tools)?s.tools.join(', '):s.tools)+'</p>':'')+'</div></details>':'';
+ return '<article class="slot '+(s.access==='ICON'?'icon':levelClass[s.level]||'')+(choice?' choice-selected':'')+'" data-session="'+attr(s.id)+'"'+(choice?' tabindex="-1" aria-label="Selected: '+attr(s.title)+'"':'')+'>'+(choice?'<div class="choice-state"><span class="radio-mark checked" aria-hidden="true"></span><strong>Selected</strong>'+(preferred?'<span class="recommended-tag">Recommended</span>':'')+'</div>':'')+sessionWhen(s,{date})+'<h4 class="n">'+plain(title)+'</h4>'+sessionByline(coTrainer===null?names:[],tag)+match+'<div class="session-actions">'+detail+schedLink(s)+'</div>'+extra+'</article>';
 }
 const accessText='ICON-only sessions, including those in Lone Star, are available to ICON and Premier ICON ticket holders. They are shown for reference and are not included in your current plan.';
 const lockIcon='<svg class="lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 function alternativeCard(s,item){
  const day1=!!item.day1Swap,preferred=s.id===item.preferredId;
  const kind=day1?'day1':'swap',target=day1?(isReadiness(s)?'readiness':'masterclass'):s.id;
- return '<button type="button" class="choice-option'+(s.access==='ICON'?' icon-access':'')+'" data-action="'+kind+'" data-key="'+attr(item.key||'day1')+'" data-target="'+attr(target)+'" data-session-target="'+attr(s.id)+'" data-focus="'+attr('choice-'+s.id)+'"><span class="choice-state"><span class="radio-mark" aria-hidden="true"></span><strong>Select this session</strong>'+(preferred?'<span class="recommended-tag">Recommended</span>':'')+'</span><span class="t">'+plain(timeRange(s))+(s.room?' · '+plain(s.room):'')+'</span><span class="n">'+plain(s.title)+'</span>'+(speakerNames(s).length?'<span class="m">'+plain(speakerNames(s).join(' + '))+'</span>':'')+'<span class="tags">'+tags(s)+'</span></button>';
+ return '<button type="button" class="choice-option'+(s.access==='ICON'?' icon-access':'')+'" data-action="'+kind+'" data-key="'+attr(item.key||'day1')+'" data-target="'+attr(target)+'" data-session-target="'+attr(s.id)+'" data-focus="'+attr('choice-'+s.id)+'"><span class="choice-state"><span class="radio-mark" aria-hidden="true"></span><strong>Select this session</strong>'+(preferred?'<span class="recommended-tag">Recommended</span>':'')+'</span>'+sessionWhen(s)+'<span class="n">'+plain(s.title)+'</span>'+sessionByline(speakerNames(s),tags(s))+'</button>';
 }
 function lockedCard(s){
- return '<article class="locked-option" aria-label="'+attr(s.title+' — not included with your ticket')+'"><div class="lock-access">'+lockIcon+' ICON / Premier ICON</div><div class="t">'+plain(timeRange(s))+(s.room?' · '+plain(s.room):'')+'</div><h4 class="n">'+plain(s.title)+'</h4>'+(speakerNames(s).length?'<div class="m">'+plain(speakerNames(s).join(' + '))+'</div>':'')+(s.level?'<div class="tags"><span class="tag">'+plain(cfg.levels[s.level])+'</span></div>':'')+'</article>';
+ return '<article class="locked-option" aria-label="'+attr(s.title+' — not included with your ticket')+'"><div class="lock-access">'+lockIcon+' ICON / Premier ICON</div>'+sessionWhen(s)+'<h4 class="n">'+plain(s.title)+'</h4>'+sessionByline(speakerNames(s),s.level?'<span class="tag">'+plain(cfg.levels[s.level])+'</span>':'')+'</article>';
 }
 function lockedList(list,standalone=false){
  if(!list?.length)return '';
@@ -209,7 +223,7 @@ function trainerSession(s,id){
  const meta=[cfg.days[s.day],timeRange(s),s.room,s.level?cfg.levels[s.level]:''].filter(Boolean);
  const co=speakerNames(s).filter(n=>n!==trainerMap.get(id)?.name);
  const url=safeUrl(s.url);
- return '<article class="trainer-session'+(s.access==='ICON'?' trainer-session-icon':'')+'"><div><h4>'+plain(s.title)+'</h4>'+(s.description?'<p class="trainer-excerpt">'+plain(shortDescription(s.description))+'</p>':'')+'<div class="trainer-session-meta">'+meta.map(plain).join(' · ')+(s.access==='ICON'?' <span class="trainer-access">ICON &amp; Premier ICON</span>':'')+'</div>'+(co.length?'<p class="trainer-co">Co-taught with '+plain(co.join(', '))+'</p>':'')+'</div><a class="trainer-session-link" href="'+attr(url||cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="'+attr((url?'View session: ':'Open Sched for ')+s.title)+'">'+(url?'View session':'Open Sched')+' <span aria-hidden="true">↗</span></a></article>';
+ return '<article class="trainer-session'+(s.access==='ICON'?' trainer-session-icon':'')+'"><div><h4>'+plain(s.title)+'</h4>'+(s.description?'<p class="trainer-excerpt">'+plain(shortDescription(cleanDescriptionText(s.description,{omitLeadingSummary:true})))+'</p>':'')+'<div class="trainer-session-meta">'+meta.map(plain).join(' · ')+(s.access==='ICON'?' <span class="trainer-access">ICON &amp; Premier ICON</span>':'')+'</div>'+(co.length?'<p class="trainer-co">Co-taught with '+plain(co.join(', '))+'</p>':'')+'</div><a class="trainer-session-link" href="'+attr(url||cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="'+attr((url?'View session: ':'Open Sched for ')+s.title)+'">'+(url?'View session':'Open Sched')+' <span aria-hidden="true">↗</span></a></article>';
 }
 function openTrainer(id){
  const t=trainerMap.get(id);if(!t)return;
