@@ -10,7 +10,7 @@
 
 ### Open -- finish and verify Branch 2
 
-- [ ] Populate the preview's Sched cache with a protected manual refresh. Confirm the response reports `validationOnly: false` and a successful verified CSV + JSON join; do not share either secret.
+- [x] done: Populate the preview's Sched cache with a protected manual refresh. Dec 27 successful response: `validationOnly: false`, 30 public sessions (24 GA, 6 ICON), 30 exact composite matches, zero conflicts/unmatched records, 13 trainers, 12 bios and 12 photo URLs, 21 mapped learning tracks, 22 sessions with interests, and 21 with tools. The CSV remains authoritative for public content; private and volunteer records excluded. These are validation-time counts, not permanent targets. Re-prime a new deploy as needed.
 - [ ] Confirm both the embedded assessment and trainer directory load current Sched data rather than the December 11 fallback snapshot. Verify the last-updated notice, correct session counts, and safe fallback if the feed is unavailable.
 - [ ] Verify current public sessions against Sched: dates/times (Central), venues, ticket access, learning tracks, interests, tools, direct session links, and the latest workshop/panel/luncheon changes. Confirm private, unpublished, and volunteer sessions are excluded.
 - [ ] Test the assessment from start to finish for GA, ICON, and Premier ICON at beginner, intermediate, and advanced levels. Check AI app-building as an interest; ticket recommendations/upsell rationale; suitable, non-overlapping schedules; alternatives with clearly selected options; and recommended sessions outside the selected ticket (including subtle gold/icon indicators).
@@ -22,6 +22,12 @@
 - [ ] Obtain RJ's explicit approval for production launch.
 - [ ] **Only after approval:** configure production-only Sched secrets, live-feed switch and cache; verify scheduled hourly refresh and snapshot/error behavior; merge approved Branch 2 and confirm Netlify production deploy.
 - [ ] **After launch:** smoke-test the public homepage/assessment, trainer directory, session/ticket links, mobile/dark mode, and live data refresh.
+
+### Exploration -- attendee plan continuity / password-free Sched handoff (Dec 27)
+
+- [ ] Ask Sched whether an external conference planner can obtain an attendee-authorized session token through OAuth, hosted authorization, SSO callback, or another supported password-free handoff. Public API documentation confirms `going/add` and `auth/login`, but documents username/password authentication rather than a delegated callback; Sched-hosted social sign-in does not by itself authorize AI ICON's server. Do not collect, transmit, or store attendee Sched passwords.
+- [ ] Explore a saved personalized schedule: retain the attendee's recommended/selected session IDs securely, provide a private, unguessable return link (no sensitive details in the URL), and optionally email that link only at their request. Define expiration, minimal data retention, and preview-only testing. Allow the attendee to resume before or after registering without redoing the assessment.
+- [ ] Explore an explicit "Add My Schedule to Sched" action after verified Sched registration/authorization; revalidate current session existence, ticket eligibility, capacity/waitlists and overlaps, preserve existing attendee selections, and require review/confirmation before changing their official schedule. If no supported authentication handoff exists, use direct links to the current selected workshops and let Sched handle login/enrollment. Decide with RJ whether this is needed for launch or a follow-on enhancement.
 
 ### Completed -- Dec 21 review and integration
 
