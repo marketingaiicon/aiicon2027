@@ -12,7 +12,7 @@
 
 - [x] Implement proposed three-times-daily refresh (04:00, 12:00, 20:00 UTC) with 10-hour freshness and 18-hour expiration; move successful update time to a small gray footer in the assessment and trainer directory, supporting both themes and excluding print. Delay/error notices remain prominent. Automated regression tests passed.
 - [x] RJ approved the three-times-daily refresh and final footer refinements Dec 27, including a centered legend and lunch note, 20px vertical spacing, and a linked Sched descriptions page. All automated regression tests passed.
-- [ ] Publish the approved refinement and verify production cache continuity. Manually refresh immediately for urgent withdrawals or schedule changes.
+- [x] done: PR #3 merged (`5dc398f`); Netlify production deploy `6b31cdd968d57d1f7d61e64f` ready Dec 27, 8:48 PM CT. Verified existing live cache retained 8:32 PM CT timestamp, embedded GA beginner plan generates, legend and two-line note center with 20px vertical and 0px additional horizontal padding, Sched descriptions link opens in a new tab, quiet timestamp is bottommost on both views, dark trainer directory loads all 12 trainers. All automated tests passed. Manually refresh immediately for urgent withdrawals or schedule changes; first 10 PM automatic refresh verification remains open.
 
 ### Release -- completed Branch 2 and verify production
 
