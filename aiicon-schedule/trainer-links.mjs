@@ -2,7 +2,6 @@
 // Match the verified Sched account ID (or historical fixture ID) AND approved display name.
 // Unknown, renamed or newly added presenters fall back to the public Sched URL.
 const links=[
- ['Justin Burns',['justin_burns.2agtbw9a','justin'],'https://www.linkedin.com/in/justinburnsofficial/'],
  ['Divine Devon',['theaiconsultantpros1','divine'],'https://www.linkedin.com/in/aiconsultant'],
  ['Gibran Jones',['gibranjones','gibran'],'https://www.linkedin.com/in/gibranjones'],
  ['Teri Moten',['teri132','teri'],'https://www.linkedin.com/in/terimoten/'],

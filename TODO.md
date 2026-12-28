@@ -1,5 +1,12 @@
 # AI ICON Website Revision Checklist 
 
+## 12/28/26 -- Presenter publication hold and Ticket API research
+
+- [ ] Temporarily hide Justin Burns from the AI ICON website's trainer directory and presenter bylines, per RJ. Keep both published Day 1 events (Opening Ceremony/Keynote and The Future Is Now) and their access rules. The server-side public projection removes the held identity on each cache read; verified Sched snapshot and refresh remain unchanged. Local regression tests pass; verify the production deployment.
+- [ ] When the keynote presenter is confirmed, remove the temporary hold in `netlify/lib/cache-policy.mjs` and restore the organizer-approved LinkedIn mapping in `aiicon-schedule/trainer-links.mjs`; verify directory and both Day 1 bylines. The official Sched listing/embedded schedule is independently managed; organizers should update Sched there too if appropriate.
+- [x] done: Review [Sched Ticket API reference](https://sched.com/ticketapi). Beta, requires Sched support to enable per event and a server-side read/write API key. POST requests (including get) with JSON payloads; ticket/get returns type keys and assigned counts; ticket/user/get reads ticket assignments by email or username; ticket/user/put assigns ticket keys and optionally creates a missing account by email; ticket/user/delete and ticket/user/transfer support removal and transfer. The ticket/put section documents type creation/editing but usage notes contradict its availability; ask support. No documented payment processing, coupon handling, checkout-link generation, inventory enforcement, or attendee authentication handoff. Keep existing Sched registration links.
+- [ ] Ask Sched support to enable/confirm Ticket API access and whether it supports existing native ticket keys, invites for newly created attendees, capacity/discount enforcement, ticket upgrade/refund reconciliation, and attendee-authorized password-free schedule handoff. Never expose read/write credentials or allow unauthenticated entitlement writes. If external Stripe checkout is approved later, verify payment events server-side, deduplicate by order/line item, reconcile tickets and refunds, and test in a separate environment before production.
+
 ## 12/24/26 Email -- Final 2027 Website & Schedule Builder Punch List
 
 *Reconciled and updated 12/27/26.*

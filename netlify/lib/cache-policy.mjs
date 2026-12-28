@@ -29,11 +29,25 @@ export function validPublicSchedule(data){
  }
  return exactKeys(data.summary,['publicSessions','trainers','unmappedAccess'])&&people.size===attached.size&&data.summary?.publicSessions===ids.size&&data.summary?.trainers===people.size&&data.summary?.unmappedAccess===0;
 }
+// Organizer publication holds: remove the presenter identity from the public
+// projection, not from the verified upstream snapshot. Keep scheduled events
+// and their full access/time metadata. Remove the hold once confirmed.
+const heldPresenters=[
+ {id:'justin_burns.2agtbw9a',name:'Justin Burns'}
+];
+const identityName=value=>String(value??'').trim().replace(/\s+/g,' ').toLowerCase();
+export function publicScheduleProjection(data){
+ const hidden=new Set(data.trainers.filter(t=>heldPresenters.some(h=>t.id===h.id||identityName(t.name)===identityName(h.name))).map(t=>t.id));
+ if(!hidden.size)return data;
+ const trainers=data.trainers.filter(t=>!hidden.has(t.id));
+ const sessions=data.sessions.map(s=>s.speakers.some(id=>hidden.has(id))?{...s,speakers:s.speakers.filter(id=>!hidden.has(id))}:s);
+ return {...data,trainers,sessions,summary:{...data.summary,trainers:trainers.length}};
+}
 export function cacheStatus(data,now=Date.now()){
  if(!validPublicSchedule(data))return null;
  const age=now-Date.parse(data.updatedAt);
  if(age<0||age>=EXPIRE_MS)return null;
- return {data:{...data,stale:age>=STALE_MS},cacheControl:age>=STALE_MS?'no-store':'public, max-age='+Math.min(300,Math.floor((STALE_MS-age)/1000))};
+ return {data:{...publicScheduleProjection(data),stale:age>=STALE_MS},cacheControl:age>=STALE_MS?'no-store':'public, max-age='+Math.min(300,Math.floor((STALE_MS-age)/1000))};
 }
 // Capture the ETag before requesting upstream data. If another refresh wins,
 // do not overwrite its verified snapshot with a competing response.

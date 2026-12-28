@@ -61,11 +61,6 @@ const verifiedTrainerLinks=[
   "expected": "https://www.linkedin.com/in/gibranjones"
  },
  {
-  "id": "justin_burns.2agtbw9a",
-  "name": "Justin Burns",
-  "expected": "https://www.linkedin.com/in/justinburnsofficial/"
- },
- {
   "id": "maria_elena_duron_google.2ajug56c",
   "name": "Maria Elena Duron",
   "expected": "https://linkedin.com/in/mariaduron"
@@ -116,12 +111,13 @@ for(const t of verifiedTrainerLinks){
  assert.match(rendered,/LinkedIn profile/);
  assert.match(rendered,/target="_blank"/);
 }
+assert.equal(organizerLinkedIn({id:'justin_burns.2agtbw9a',name:'Justin Burns'}),'');
 assert.equal(organizerLinkedIn({id:'rj',name:'Rahgna "RJ" Lewis'}),'https://www.linkedin.com/in/justrjlewis/');
 assert.equal(organizerLinkedIn({id:'gibranjones',name:'Not Gibran'}),'');
 assert.equal(organizerLinkedIn({id:'unverified-id',name:'Gibran Jones'}),'');
 assert.match(profileIcon({id:'unverified-id',name:'New Trainer',url:'https://example.com/'}),/href="https:\/\/example.com\/"/);
 assert.equal(profileIcon({id:'unverified-id',name:'New Trainer'}),'');
-console.log('PASS: organizer-preferred LinkedIn for all 12 verified trainers and historical fixtures, one link, identity mismatch and safe Sched URL fallback, new-tab safety and compact excerpts.');
+console.log('PASS: organizer-preferred LinkedIn for all 11 currently public trainers and historical fixtures, one link, identity mismatch and safe Sched URL fallback, new-tab safety and compact excerpts.');
 
 const {descriptionBlocks,formatWorkshopDescription,cleanDescriptionText,descriptionListsTools}=await import('../aiicon-schedule/session-description.mjs');
 const flattened="Intro.Who It's ForBusiness owners.What You'll Walk Away With- A plan.- Your own tool.What You'll NeedYour laptop.Tool(s):ChatGPT";

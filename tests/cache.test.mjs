@@ -7,6 +7,30 @@ const {stale:capturedStale,...captured}=fixture;
 const data={...captured,source:'sched'};
 const now=Date.parse(data.updatedAt);
 assert(validPublicSchedule(data));
+// Keep both opening-day events, while hiding the held presenter everywhere
+// consumers receive the public cache (including fresh and stale responses).
+const held=data.trainers.find(t=>t.name==='Justin Burns');
+const heldEvents=data.sessions.filter(s=>s.speakers.includes(held.id));
+assert.deepEqual(heldEvents.map(s=>s.title).sort(),['Opening Ceremony/Keynote','The Future Is Now'].sort());
+for(const time of [now,now+STALE_MS]){
+ const {stale,...visible}=cacheStatus(data,time).data;
+ assert(validPublicSchedule(visible));
+ assert.equal(visible.summary.publicSessions,data.summary.publicSessions);
+ assert.equal(visible.summary.trainers,data.summary.trainers-1);
+ assert.deepEqual(visible.sessions,data.sessions.map(s=>({...s,speakers:s.speakers.filter(id=>id!==held.id)})));
+ assert.deepEqual(visible.trainers,data.trainers.filter(t=>t.id!==held.id));
+ assert(!JSON.stringify(visible).includes(held.name));
+ assert(!JSON.stringify(visible).includes(held.id));
+}
+assert(data.trainers.includes(held),'Verified upstream snapshot remains untouched');
+const future=structuredClone(data);
+const renamed=future.trainers.find(t=>t.id===held.id);
+renamed.id='new-account-id';renamed.name=' JUSTIN  BURNS ';
+future.sessions.forEach(s=>s.speakers=s.speakers.map(id=>id===held.id?renamed.id:id));
+future.updatedAt=new Date(now+60000).toISOString();
+assert(validPublicSchedule(future));
+assert(!cacheStatus(future,now+60000).data.trainers.some(t=>t.id===renamed.id),'Hold survives a refresh with changed account ID');
+
 for(const context of [undefined,{}, {deploy:{context:'deploy-preview',published:true}},{deploy:{context:'branch-deploy',published:true}},{deploy:{context:'production',published:false}},{deploy:{context:'production'}}])assert.equal(cacheScope(context),'deploy');
 assert.equal(cacheScope({deploy:{context:'production',published:true}}),'production');
 const hour=60*60*1000;
@@ -63,4 +87,4 @@ assert(!app.includes('review-snapshot.json')&&!app.includes('/aiicon-schedule/sc
 assert(app.includes('Open official Sched schedule')&&app.includes("$('trainer-content').innerHTML='<div class=\"panel\">'+fallback"));
 assert(!fs.existsSync(new URL('../aiicon-schedule/review-snapshot.json',import.meta.url)));
 assert(!fs.existsSync(new URL('../aiicon-schedule/schedule.json',import.meta.url)));
-console.log('PASS: published-production store selection, deploy isolation, cache freshness/expiry, public-only schema, atomic refresh and replacement, stale static fallback removal.');
+console.log('PASS: published-production store selection, deploy isolation, cache freshness/expiry, public-only schema, atomic refresh and replacement, stale static fallback removal, reversible presenter publication hold preserving all events.');
