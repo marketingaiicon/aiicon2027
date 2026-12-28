@@ -34,7 +34,7 @@ assert.equal(upgradeRecommendation(data,profile('GA',1,['AI Video & Storytelling
 console.log('PASS: curated tools, AI app-building tags and grounded ticket recommendations.');
 // Locked options are display-only metadata, never scheduled items or selectable alternatives.
 const lockedIds=p=>p.flatMap(d=>[...d.otherLocked,...d.items.flatMap(i=>i.locked||[])]).map(s=>s.id);
-const expectedLocked=['preview-22','preview-9'].sort();
+const expectedLocked=['masterclass','preview-22','preview-9'].sort();
 const highFit=profile('GA',3,['Sales & Client Growth','Workflow Automation','AI Assistants & Agents']);
 const lowFit=profile('GA',1,['AI Video & Storytelling','Marketing & Brand Content','AI App Building']);
 for(const a of [highFit,lowFit]){
@@ -58,7 +58,7 @@ for(const d of withChoices)for(const i of d.items)if(i.alternatives?.length){
  check(amended);
 }
 assert.deepEqual(lockedIds(makePlan(data,{...highFit,goals:[],tools:['chatgpt']},c,opts)),[],'tool match alone must not show locked events without an upgrade');
-assert.deepEqual(lockedIds(makePlan(data,{...lowFit,goals:[],privateBuild:true},c,opts)),[],'private workshop upgrade does not imply unrelated locked events');
+assert.deepEqual(lockedIds(makePlan(data,{...lowFit,goals:[],privateBuild:true},c,opts)),['masterclass'],'private workshop upgrade may show the unlevelled opening alternative, not unrelated leveled workshops or receptions');
 assert.deepEqual(lockedIds(makePlan(data,highFit,c,opts,{recommendation:null})),[],'explicitly suppressed upgrade must also suppress locked cards');
 assert(lockedIds(makePlan(data,highFit,c,opts)).includes(upgradeRecommendation(data,highFit,c,opts).session),'the actual upgrade recommendation must appear');
 console.log('PASS: locked sessions appear only for a recommended upgrade and matching workshops, remain display-only, and preferred swaps persist.');
@@ -71,7 +71,9 @@ for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3]){
  const p=profile(ticket,level,['AI App Building','Workflow Automation','Sales & Client Growth']);
  const plan=makePlan(renamed,p,c,updatedOpts);check(plan);
  if(ticket==='GA'){
-  assert(!list(plan).some(s=>s.id==='renamed-masterclass'));assert(!lockedIds(plan).includes('renamed-masterclass'),'unmatched masterclass must not clutter GA plan');
+  assert(!list(plan).some(s=>s.id==='renamed-masterclass'));
+  const recommendation=upgradeRecommendation(renamed,p,c,updatedOpts);
+  assert.equal(lockedIds(plan).includes('renamed-masterclass'),!!recommendation,'opening alternative only when an upgrade is recommended');
  }else{
   assert(list(plan).some(s=>s.id==='renamed-masterclass'));
   assert(!list(plan).some(s=>s.subtype==='Digital Readiness'&&s.day===1));
@@ -101,6 +103,36 @@ for(const source of sources){
 }
 console.log('PASS: zero through three optional goals for all ticket tiers and levels, with or without tools; private-workshop recommendation remains independent.');
 
+// Current verified schedule: the opening workshop has neither level nor interest tags.
+const liveFixture=sources.at(-1), liveOptions=deriveOptions(liveFixture.sessions,c);
+const opening=liveFixture.sessions.find(s=>s.day===1&&s.access==='ICON'&&s.subtype==='Workshop');
+assert(opening&&opening.level===0&&!opening.interests.length);
+for(const level of [1,2,3]){
+ const a=profile('GA',level,[]);
+ const noUpgrade=makePlan(liveFixture,a,c,liveOptions);assert(!lockedIds(noUpgrade).length);
+ for(const recommendation of [{ticket:'ICON'},{ticket:'PREMIER'}]){
+  const plan=makePlan(liveFixture,a,c,liveOptions,{recommendation});
+  const day=plan.find(d=>d.day===1);
+  const item=day.items.find(i=>i.session?.subtype==='Digital Readiness');
+  assert(item?.locked?.some(s=>s.id===opening.id&&!s.profileMatch));
+  assert.equal(day.otherLocked.length,0);
+  assert(!list(plan).some(s=>s.access==='ICON'));
+  assert(!item.day1Swap);
+  assert.equal(lockedIds(plan).filter(id=>id===opening.id).length,1);
+  check(plan);
+  for(const flags of [{secret:true},{published:false},{access:'Volunteer'}]){
+   const changed={...liveFixture,sessions:liveFixture.sessions.map(s=>s.id===opening.id?{...s,...flags}:s)};
+   assert(!lockedIds(makePlan(changed,a,c,liveOptions,{recommendation})).includes(opening.id));
+  }
+ }
+ for(const ticket of ['ICON','PREMIER']){
+  const plan=makePlan(liveFixture,{...a,ticket},c,liveOptions);
+  assert(list(plan).some(s=>s.id===opening.id));assert(!lockedIds(plan).length);
+ }
+}
+console.log('PASS: Day 1 unlevelled masterclass shown beside Digital Readiness only for recommended upgrades, never selectable on GA, not a false profile match; hidden/restricted sessions excluded.');
+
+
 // The copied plan is the actual selected itinerary, with portable plain-text links.
 const {formatPlanText}=await import('../aiicon-schedule/plan-export.mjs');
 const exportedSource=sources.at(-1),exportedOptions=deriveOptions(exportedSource.sessions,c);
@@ -109,6 +141,9 @@ const exportPlan=makePlan(exportedSource,exportProfile,c,exportedOptions);
 const swappable=exportPlan.flatMap(d=>d.items).find(i=>i.alternatives?.length);
 const swapped=swappable?makePlan(exportedSource,exportProfile,c,exportedOptions,{choices:{[swappable.key]:swappable.alternatives[0].id}}):exportPlan;
 const namesFor=s=>(s.speakers||[]).map(id=>exportedSource.trainers.find(t=>t.id===id)?.name).filter(Boolean);
+const lockedPlan=makePlan(exportedSource,exportProfile,c,exportedOptions,{recommendation:{ticket:'ICON'}});
+assert(lockedIds(lockedPlan).includes(opening.id));
+assert(!formatPlanText(lockedPlan,c,exportProfile,namesFor).includes(opening.title));
 const copiedText=formatPlanText(swapped,c,exportProfile,namesFor);
 assert.match(copiedText,/AI ICON 2027 — General Admission \/ Beginner/);
 assert.equal((copiedText.match(/Digital Playground hours:/g)||[]).length,2);
@@ -126,6 +161,7 @@ assert.match(formatPlanText(makePlan(exportedSource,premierExport,c,exportedOpti
 console.log('PASS: readable copied schedule with labeled indented links, blank lines, selected/swapped sessions only, Playground first, and Premier note.');
 
 const {formatPrintPlan}=await import('../aiicon-schedule/plan-export.mjs');
+assert(!formatPrintPlan(lockedPlan,c,exportProfile,namesFor).includes(opening.title));
 const printHtml=formatPrintPlan(swapped,c,exportProfile,namesFor);
 assert.match(printHtml,/AI ICON 2027 · My Schedule/);
 assert.match(printHtml,/All times Central/);
