@@ -37,6 +37,8 @@ await action(wizard,'next');
 await option('tool','chatgpt');
 await action(wizard,'next');
 assert.match(result.innerHTML,/ICON · Intermediate/);
+assert.match(result.innerHTML,/<div class="results-footer"><div class="legend">/);
+assert.match(result.innerHTML,/<p class="footnote">Lunch is on your own schedule and depends on the workshops and events you choose\. <br>The official schedule is published on <a href="https:\/\/aiicon2027\.sched\.com\/list\/descriptions" target="_blank" rel="noopener noreferrer">Sched<\/a> and may change\.<\/p>/);
 assert.match(result.innerHTML,/Edit my answers/);
 const swap=result.innerHTML.match(/data-action="swap" data-key="([^"]+)" data-target="([^"]+)"/);
 assert(swap,'expected a selectable workshop alternative');

@@ -91,3 +91,9 @@ assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Ge
 assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get ICON Pass/);
 assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get Premier ICON Pass/);
 console.log('PASS: descriptions-view agenda links throughout the site, registration paths unchanged.');
+
+// Result footer retains existing horizontal spacing, centers the wrapped legend and note.
+const css=fs.readFileSync(new URL('../aiicon-schedule/style.css',import.meta.url),'utf8');
+assert.match(css,/\.results-footer\{padding-block:20px\}/);
+assert.match(css,/\.legend\{[^}]*justify-content:center;text-align:center/);
+assert.match(css,/\.footnote\{[^}]*text-align:center/);

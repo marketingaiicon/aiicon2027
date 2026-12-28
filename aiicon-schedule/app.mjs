@@ -255,7 +255,7 @@ function renderPlan(keepFocus=false){
   if(!day.items.length)h+='<div class="empty">No events are currently available for this day.</div>';
   h+='</div></section>';
  }
- h+='</div><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].filter(([color])=>color!=='var(--gold-accent)'||isIcon(state.ticket)||hasLocked).map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the workshops and events you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview schedule links and Digital Playground hours are pending confirmation.':'')+'</p>';
+ h+='</div><div class="results-footer"><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].filter(([color])=>color!=='var(--gold-accent)'||isIcon(state.ticket)||hasLocked).map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the workshops and events you choose. <br>The official schedule is published on <a href="'+attr(cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer">Sched</a> and may change.'+(data.source==='preview'?' Preview schedule links and Digital Playground hours are pending confirmation.':'')+'</p></div>';
  h+=formatPrintPlan(plan,cfg,state,speakerNames);
  $('result').innerHTML=h;restoreFocus(focus);
 }
