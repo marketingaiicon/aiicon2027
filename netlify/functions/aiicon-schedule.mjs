@@ -1,6 +1,7 @@
 import {getCached} from '../lib/sched-cache.mjs';
-export default async function(){
- try{const data=await getCached();if(data)return Response.json(data,{headers:{'Cache-Control':'public, max-age=300'}})}
- catch{}
- return Response.json({error:'No public schedule cache yet'},{status:503,headers:{'Cache-Control':'no-store'}});
+export default async function(req,context){
+ if(req.method!=='GET')return Response.json({error:'GET required'},{status:405,headers:{Allow:'GET','Cache-Control':'no-store'}});
+ try{const cached=await getCached(context);if(cached)return Response.json(cached.data,{headers:{'Cache-Control':cached.cacheControl}})}
+ catch{console.error('AI ICON verified schedule cache read failed')}
+ return Response.json({error:'Verified schedule temporarily unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});
 }

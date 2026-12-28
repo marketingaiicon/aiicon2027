@@ -41,16 +41,14 @@ async function json(url){const resp=await fetch(url,{cache:'no-cache'});if(!resp
 async function load(){
  try{
   cfg=await json('/aiicon-schedule/config.json');
-  data=null;
-  if(cfg.liveEndpoint){try{const d=await json(cfg.liveEndpoint);if(Array.isArray(d.sessions)&&Array.isArray(d.trainers)&&d.sessions.length)data=d;}catch{}}
-  // Temporary verified public snapshot for this review branch; prefer fresh Sched data.
-  if(!data&&location.hostname.endsWith('--aiicon2027.netlify.app')){try{const d=await json('/aiicon-schedule/review-snapshot.json');if(d.source==='snapshot'&&Array.isArray(d.sessions)&&Array.isArray(d.trainers)&&d.sessions.length)data=d;}catch{}}
-  if(!data)data=await json('/aiicon-schedule/schedule.json');
-  if(!Array.isArray(data.sessions)||!Array.isArray(data.trainers))throw new Error('Invalid schedule');
+  const d=await json(cfg.liveEndpoint);
+  if(d.source!=='sched'||!Array.isArray(d.sessions)||!Array.isArray(d.trainers)||!d.sessions.length||!Number.isFinite(Date.parse(d.updatedAt)))throw new Error('Invalid schedule');
+  data=d;
   trainerMap=new Map(data.trainers.map(t=>[t.id,t]));opts=deriveOptions(data.sessions,cfg);
   const notice=$('source-notice');
-  if(data.source==='preview'){notice.textContent='Preview · Using the December 11 schedule snapshot. The official schedule is on Sched; live sync and unconfirmed details are pending.'}
-  else{notice.classList.add('live');const date=new Date(data.updatedAt);const stamp=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'}).format(date);notice.textContent=(data.source==='snapshot'?'Sched snapshot':data.source==='csv'?'Schedule export':'Sched schedule data')+(stamp?' · '+(data.source==='snapshot'?'Captured ':'Updated ')+stamp+' CT':'')+(data.source==='snapshot'?' · Preview only; live refresh pending.':data.stale?' · Refresh delayed; showing the last available schedule.':'');}
+  notice.classList.add('live');
+  const stamp=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'}).format(new Date(data.updatedAt));
+  notice.textContent='Sched schedule data · Updated '+stamp+' CT'+(data.stale?' · Refresh delayed; showing the last verified schedule.':'');
   steps=[
    {q:'Which ticket are you considering?',h:'Choose the pass you have or plan to buy. We’ll suggest a different one if it better fits your goals.'},
    {q:'',h:''},
@@ -59,7 +57,18 @@ async function load(){
    {q:'Which tools interest you?',h:'Tell us what you use or want to explore. This is optional.'}
   ];
   resetAnswers();renderWizard();route(false);
- }catch(e){$('source-notice').textContent='Schedule data is unavailable. Please open the official schedule on Sched.';$('wizard').innerHTML='<p>We couldn’t load the assessment. <button class="btn" id="retry">Try again</button></p>';$('retry').onclick=()=>location.reload()}
+ }catch{
+  data=null;
+  $('source-notice').textContent='Live schedule data is temporarily unavailable.';
+  const fallback='<p>We couldn’t load the latest schedule. You can try again or view the official event directly on Sched.</p><div class="nav-actions"><button class="btn" type="button" data-retry-schedule>Try again</button><a class="btn primary" href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer">Open official Sched schedule</a></div>';
+  $('wizard').innerHTML=fallback;
+  $('trainer-content').innerHTML='<div class="panel">'+fallback+'</div>';
+  $('trainer-search').disabled=true;
+  $('result').hidden=true;
+  $('wizard').hidden=false;
+  document.querySelectorAll('[data-retry-schedule]').forEach(btn=>btn.addEventListener('click',()=>location.reload()));
+  route(false);reportFrameHeight();
+ }
 }
 function resetAnswers(){answers=Object.fromEntries(cfg.assessment.map(q=>[q.id,q.multi?[]:null]))}
 function route(scroll=true){
@@ -221,6 +230,7 @@ const premiere=t=>cfg.premierTrainers.some(n=>n.toLowerCase()===t.name.toLowerCa
 const sortKey=t=>t.name.replace(/^Dr\.\s*/i,'').trim().split(/\s+/).at(-1)||t.name;
 function trainerCard(t){return '<article class="trainer-card '+(premiere(t)?'prem-card':'')+'" data-trainer="'+attr(t.id)+'">'+(premiere(t)?'<span class="prem-badge">Premier</span>':'')+avatar(t)+'<h3>'+plain(t.name)+'</h3><p class="org">'+plain(t.company||'')+'</p>'+(t.position?'<p class="position">'+plain(t.position)+'</p>':'')+'<div class="card-actions"><button class="btn small" type="button" data-open-trainer="'+attr(t.id)+'">View profile</button></div></article>'}
 function renderTrainers(){
+ if(!data)return;
  const valid=new Set(data.sessions.filter(s=>eligible(s,'PREMIER')).flatMap(s=>s.speakers||[]));
  const query=$('trainer-search').value.trim().toLowerCase();
  const ts=data.trainers.filter(t=>valid.has(t.id)&&(!query||[t.name,t.company,t.position].join(' ').toLowerCase().includes(query))).sort((a,b)=>sortKey(a).localeCompare(sortKey(b))||a.name.localeCompare(b.name));

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {deriveOptions,makePlan,assessScore,assessLevel,overlap} from '../aiicon-schedule/engine.mjs';
 const c=JSON.parse(fs.readFileSync(new URL('../aiicon-schedule/config.json',import.meta.url)));
-const data=JSON.parse(fs.readFileSync(new URL('../aiicon-schedule/schedule.json',import.meta.url)));
+const data=JSON.parse(fs.readFileSync(new URL('./fixtures/schedule.json',import.meta.url)));
 const opts=deriveOptions(data.sessions,c);const profile=(ticket,level,goals)=>({ticket,level,goals,tools:[]});
 const list=plan=>plan.flatMap(d=>d.items.map(i=>i.session).filter(Boolean));
 const check=plan=>{for(const d of plan){const sessions=d.items.map(i=>i.session).filter(Boolean);for(let i=0;i<sessions.length;i++)for(let j=i+1;j<sessions.length;j++)assert(!overlap(sessions[i],sessions[j]),sessions[i].title+' overlaps '+sessions[j].title)}};
@@ -79,9 +79,8 @@ for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3]){
 console.log('PASS: renamed Sched masterclass and Digital Readiness are mutually exclusive for all ticket tiers and levels.');
 
 // Interests are optional; any selection count from zero through three must
-// still yield an eligible, non-overlapping plan in the fixture and review data.
-const snapshotPath=new URL('../aiicon-schedule/review-snapshot.json',import.meta.url);
-const sources=fs.existsSync(snapshotPath)?[data,JSON.parse(fs.readFileSync(snapshotPath))]:[data];
+// still yield an eligible, non-overlapping plan in the regression fixture.
+const sources=[data,JSON.parse(fs.readFileSync(new URL('./fixtures/verified-schedule.json',import.meta.url)))];
 for(const source of sources){
  const options=deriveOptions(source.sessions,c);
  for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3])for(const count of [0,1,2,3]){

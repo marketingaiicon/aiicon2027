@@ -1,11 +1,13 @@
-import {getDeployStore} from '@netlify/blobs';
+import {getDeployStore,getStore} from '@netlify/blobs';
+import {cacheKey,cacheScope,cacheStatus,replaceVerified} from './cache-policy.mjs';
 import {normalizeSched,parseCsv,stripHtml} from './sched-normalize.mjs';
 
 const apiBase='https://aiicon2027.sched.com';
 const env=name=>globalThis.Netlify?.env?.get(name)??process.env[name];
 const liveEnabled=()=>env('AIICON_SCHED_LIVE_ENABLED')==='true';
-const cacheKey='verified-public-schedule';
-const store=()=>getDeployStore({name:'aiicon-sched-cache',consistency:'strong'});
+const store=context=>cacheScope(context)==='production'
+ ?getStore({name:'aiicon-sched-production-v1',region:'us-east-2',consistency:'strong'})
+ :getDeployStore({name:'aiicon-sched-cache',consistency:'strong'});
 const unwrap=(json,names)=>Array.isArray(json)?json:names.map(n=>json?.[n]).find(Array.isArray);
 
 // Request credentials only in a server-to-server POST body, not in URLs, logs or client code.
@@ -260,7 +262,10 @@ function joinVerifiedSessions(csvRows,jsonRows,userRows){
   return {diagnostics,valid:true,result,normalized:coverage(result)};
  }catch{return {diagnostics,valid:false,reason:'Combined record normalization failed'}}
 }
-export async function refresh(){
+export async function refresh(context){
+ const live=liveEnabled();
+ const cache=live?store(context):null;
+ const prior=cache?await cache.getMetadata(cacheKey):null;
  const [rawUsers,exportJson,exportCsv,listJson]=await Promise.allSettled([
   request('/api/user/list',{format:'json',fields:'id,username,name,url,about,role,avatar,company,position'}),
   request('/api/session/export',{format:'json',custom_data:'Y',strip_html:'Y'}),
@@ -277,20 +282,18 @@ export async function refresh(){
   if(!Array.isArray(rows))continue;
   candidates.push({label,...joinVerifiedSessions(csv,rows,users)});
  }
- const usable=candidates.filter(c=>c.valid&&c.normalized?.workshopsWithLevel&&c.normalized?.workshopsWithInterests);
+ const usable=candidates.filter(c=>c.valid&&c.diagnostics.unmatched===0&&c.normalized?.workshopsWithLevel&&c.normalized?.workshopsWithInterests);
  const quality=c=>(c.normalized?.workshopsWithLevel||0)*4+(c.normalized?.workshopsWithInterests||0)*2+(c.normalized?.sessionsWithTools||0);
  usable.sort((a,b)=>quality(b)-quality(a));
  const best=usable[0];
  const checks=candidates.map(c=>({source:c.label,validated:c.valid,join:c.diagnostics,reason:c.reason||null,coverage:c.normalized||null}));
- if(!liveEnabled())return {validationOnly:true,validated:Boolean(best),preferredSource:best?'verifiedCsv+'+best.label:null,...best?.normalized,checks};
+ if(!live)return {validationOnly:true,validated:Boolean(best),preferredSource:best?'verifiedCsv+'+best.label:null,...best?.normalized,checks};
  if(!best)throw new Error('Public session or workshop metadata verification failed; cache was not changed. Diagnostics: '+JSON.stringify(checks));
- await store().setJSON(cacheKey,best.result);
- return {validationOnly:false,preferredSource:'verifiedCsv+'+best.label,...coverage(best.result),join:best.diagnostics};
+ await replaceVerified(cache,prior,best.result);
+ return {validationOnly:false,cacheUpdated:true,cacheScope:cacheScope(context),updatedAt:best.result.updatedAt,preferredSource:'verifiedCsv+'+best.label,...coverage(best.result),join:best.diagnostics};
 }
 
-export async function getCached(){
+export async function getCached(context){
  if(!liveEnabled())return null;
- const result=await store().get(cacheKey,{type:'json'});
- if(!result)return null;
- return {...result,stale:Date.now()-Date.parse(result.updatedAt)>2*60*60*1000};
+ return cacheStatus(await store(context).get(cacheKey,{type:'json'}));
 }
