@@ -370,6 +370,6 @@
     "2": "Day 2 · Tue, Feb 9",
     "3": "Day 3 · Wed, Feb 10"
   },
-  "schedUrl": "https://aiicon2027.sched.com/",
+  "schedUrl": "https://aiicon2027.sched.com/list/descriptions",
   "liveEndpoint": "/.netlify/functions/aiicon-schedule"
 }

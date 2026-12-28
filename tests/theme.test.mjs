@@ -8,7 +8,7 @@ function harness({query='',systemDark=false,embedded=false,parentTheme='light'}=
  const siteOrigin='https://example.test',location=new URL(siteOrigin+'/build-your-schedule/'+query);
  const root={setAttribute:(k,v)=>rootAttrs.set(k,v),getAttribute:k=>rootAttrs.get(k),classList:{add:c=>rootClasses.add(c)}};
  const button={setAttribute:(k,v)=>buttonAttrs.set(k,v),addEventListener:(t,fn)=>buttonListeners.set(t,fn)};
- const links=['/trainers/','/#assessment','https://aiicon2027.sched.com/','#register'].map(href=>{
+ const links=['/trainers/','/#assessment','https://aiicon2027.sched.com/list/descriptions','#register'].map(href=>{
   const a={href,getAttribute:k=>k==='href'?a.href:undefined,setAttribute:(k,v)=>{if(k==='href')a.href=v}};return a
  });
  const document={documentElement:root,readyState:'complete',getElementById:id=>id==='themeToggle'?button:null,querySelectorAll:()=>links};
@@ -23,7 +23,7 @@ standalone.system(true);assert.equal(standalone.rootAttrs.get('data-theme'),'dar
 standalone.click();assert.equal(standalone.rootAttrs.get('data-theme'),'light');
 standalone.system(true);assert.equal(standalone.rootAttrs.get('data-theme'),'light');
 assert.equal(standalone.links[0].href,'/trainers/?theme=light');
-assert.equal(standalone.links[2].href,'https://aiicon2027.sched.com/');
+assert.equal(standalone.links[2].href,'https://aiicon2027.sched.com/list/descriptions');
 assert.equal(standalone.links[3].href,'#register');
 assert.equal(standalone.buttonAttrs.get('aria-pressed'),'false');
 const inherited=harness({query:'?theme=dark',systemDark:false});
@@ -64,3 +64,19 @@ const justin=fixture.trainers.find(t=>t.name==='Justin Burns');
 const appearances=fixture.sessions.filter(s=>s.speakers.includes(justin.id));
 assert(appearances.some(isWorkshop));assert(appearances.some(s=>!isWorkshop(s)&&/Keynote/.test(s.title)));
 console.log('PASS: Premier trainer deep link and theme, aligned learning tracks, workshop terminology without mislabeling keynote/other events.');
+
+// All public agenda entry points share the descriptions view, not the event root.
+const agenda='https://aiicon2027.sched.com/list/descriptions';
+assert.equal(config.schedUrl,agenda);
+assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/list\/descriptions"[^>]*>Explore Sched Agenda/);
+assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/list\/descriptions"[^>]*>View on Sched\.com/);
+const schedule=fs.readFileSync(new URL('../schedule.html',import.meta.url),'utf8');
+assert(schedule.includes('src="'+agenda+'"'));
+for(const html of [home,schedule,app,...['../trainers/index.html','../build-your-schedule/index.html'].map(path=>fs.readFileSync(new URL(path,import.meta.url),'utf8'))]){
+ assert(!html.includes('https://aiicon2027.sched.com/"'),'Generic agenda must use descriptions view');
+ assert(html.includes(agenda));
+}
+assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get General Admission/);
+assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get ICON Pass/);
+assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get Premier ICON Pass/);
+console.log('PASS: descriptions-view agenda links throughout the site, registration paths unchanged.');

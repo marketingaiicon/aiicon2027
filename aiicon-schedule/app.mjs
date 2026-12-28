@@ -61,7 +61,7 @@ async function load(){
  }catch{
   data=null;
   $('source-notice').textContent='Live schedule data is temporarily unavailable.';
-  const fallback='<p>We couldn’t load the latest schedule. You can try again or view the official event directly on Sched.</p><div class="nav-actions"><button class="btn" type="button" data-retry-schedule>Try again</button><a class="btn primary" href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer">Open official Sched schedule</a></div>';
+  const fallback='<p>We couldn’t load the latest schedule. You can try again or view the official event directly on Sched.</p><div class="nav-actions"><button class="btn" type="button" data-retry-schedule>Try again</button><a class="btn primary" href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer">Open official Sched schedule</a></div>';
   $('wizard').innerHTML=fallback;
   $('trainer-content').innerHTML='<div class="panel">'+fallback+'</div>';
   $('trainer-search').disabled=true;
