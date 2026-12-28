@@ -222,9 +222,9 @@ function alternativeCard(s,item){
 function lockedCard(s){
  return '<article class="locked-option" aria-label="'+attr(s.title+' — not included with your ticket')+'"><div class="lock-access">'+lockIcon+' ICON / Premier ICON</div>'+sessionWhen(s)+'<h4 class="n">'+plain(s.title)+'</h4>'+sessionByline(speakerNames(s),s.level?'<span class="tag">'+plain(cfg.levels[s.level])+'</span>':'')+'</article>';
 }
-function lockedList(list,standalone=false){
+function lockedList(list,standalone=false,heading='Recommended, but not included with your ticket'){
  if(!list?.length)return '';
- return '<div class="locked-list'+(standalone?' locked-standalone':'')+'"><h4 class="locked-heading">Recommended, but not included with your ticket</h4>'+list.map(lockedCard).join('')+'</div>';
+ return '<div class="locked-list'+(standalone?' locked-standalone':'')+'"><h4 class="locked-heading">'+plain(heading)+'</h4>'+list.map(lockedCard).join('')+'</div>';
 }
 function renderPlanItem(item){
  const alternatives=item.day1Swap?[item.day1Swap]:(item.alternatives||[]);
@@ -239,7 +239,7 @@ function renderPlan(keepFocus=false){
  const recommendation=upgradeRecommendation(data,{...state,ticket:selectedTicket||state.ticket},cfg,opts);
  const showRecommendation=recommendation&&state.ticket!==recommendation.ticket;
  plan=makePlan(data,state,cfg,opts,{lunchOn,choices,recommendation:showRecommendation?recommendation:null});
- const hasLocked=plan.some(d=>d.otherLocked.length||d.items.some(i=>i.locked?.length));
+ const hasLocked=plan.some(d=>d.upgradeBenefits.length||d.otherLocked.length||d.items.some(i=>i.locked?.length));
  let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for '+(state.ticket==='ICON'?'an':'a')+' <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the option you prefer. We’ve preselected a recommendation. Later blocks may adjust to avoid conflicts.</p>';
  if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="'+attr(themeHref('/#register'))+'" target="_top" class="btn">Compare passes</a></div>'+(hasLocked?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
  if(state.ticket!==selectedTicket)h+='<div class="note">You’re previewing a different pass. Your original selection has not changed. <button class="btn small" data-action="preview-ticket" data-target="'+attr(selectedTicket)+'">Return to my selected pass</button></div>';
@@ -250,7 +250,9 @@ function renderPlan(keepFocus=false){
   h+='<section class="day" aria-label="'+attr(cfg.days[day.day])+'"><div class="day-header"><h3>'+plain(cfg.days[day.day])+'</h3><small>'+(day.day===1?'Opening day':'Workshops')+'</small></div>';
   if(day.playground.length)h+='<aside class="empty playground-hours"><strong>Digital Playground hours</strong>'+day.playground.map(s=>plain(playgroundHours(s))).join('<br>')+'</aside>';
   h+='<div class="slots">';
-  for(const item of day.items)h+=renderPlanItem(item);
+  // Merge display-only benefits into the visible chronology without changing the itinerary.
+  const timeline=[...day.items.map(item=>({start:item.session?.start??item.start,html:renderPlanItem(item)})),...day.upgradeBenefits.map(s=>({start:s.start,html:lockedList([s],false,'Also included with ICON & Premier ICON')}))].sort((a,b)=>a.start-b.start);
+  for(const entry of timeline)h+=entry.html;
   h+=lockedList(day.otherLocked,true);
   if(!day.items.length)h+='<div class="empty">No events are currently available for this day.</div>';
   h+='</div></section>';

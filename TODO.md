@@ -10,6 +10,9 @@
 
 ### Post-launch refinement — Dec 27
 
+- [x] RJ approved distinct locked upgrade benefits: show public ICON Reception and ICON Luncheons at their actual times as “Also included with ICON & Premier ICON” only for GA attendees with an upgrade recommendation. Workshops retain the recommendation heading. Benefits remain non-selectable, not exported, and absent from no-upgrade results. Existing ICON/Premier preview and luncheon opt-out preserved. All regression tests passed.
+- [ ] Publish and confirm the additional upgrade benefits live.
+
 - [x] Fix Day 1 locked workshop suggestion in review: the unlevelled opening masterclass (currently The Future Is Now) appears beneath Digital Readiness for GA only when ICON or Premier ICON is recommended. It remains non-selectable and absent from copy/print; no unrelated reception, private or unpublished sessions; ICON/Premier swap unchanged. Regression tests passed.
 - [x] done: RJ approved; PR #4 merged (`cb85a5e`), production Netlify deploy `6b31cf7843ae95ec7539b4dd` ready Dec 27. Live GA advanced plan with qualifying goals showed non-selectable The Future Is Now below Digital Readiness; ICON preview selected the masterclass and had zero locked cards; editing goals to remove upgrade yielded zero locked cards. First scheduled refresh verification remains pending at 10:05 PM CT.
 

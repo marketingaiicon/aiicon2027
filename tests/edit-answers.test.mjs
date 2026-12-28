@@ -84,13 +84,28 @@ const day1html=result.innerHTML.split('<section class="day"')[1];
 assert.match(day1html,/Verizon Digital Readiness/);
 assert.match(day1html,/Recommended, but not included with your ticket/);
 assert.match(day1html,/<article class="locked-option" aria-label="The Future Is Now — not included with your ticket"/);
-assert(!day1html.includes('ICON Reception'));
+assert.match(day1html,/<h4 class="locked-heading">Also included with ICON &amp; Premier ICON<\/h4><article class="locked-option" aria-label="ICON Reception — not included with your ticket"/);
+assert(day1html.indexOf('The Future Is Now — not included')<day1html.indexOf('ICON Reception — not included'));
+const dayHtml=result.innerHTML.split('<section class="day"').slice(1);
+for(const [index,html] of dayHtml.entries()){
+ const benefit=data.sessions.find(s=>s.day===index+1&&s.access==='ICON'&&['Reception','Lunch'].includes(s.subtype));
+ const benefitAt=html.indexOf(benefit.title+' — not included with your ticket');
+ assert(benefitAt>=0);
+ assert.equal((html.match(/Also included with ICON &amp; Premier ICON/g)||[]).length,1);
+ for(const m of html.matchAll(/data-session="([^"]+)"/g)){
+  const session=data.sessions.find(s=>s.id===m[1]);
+  if(session.start<benefit.start)assert(m.index<benefitAt);
+  if(session.start>benefit.start)assert(m.index>benefitAt);
+ }
+}
+assert.equal((result.innerHTML.match(/Also included with ICON &amp; Premier ICON/g)||[]).length,3);
 
 assert.match(result.innerHTML,/Recommended, but not included with your ticket/);
 assert(!result.innerHTML.includes('Other events not included with your ticket'));
 assert(!result.innerHTML.includes('Other events with ICON or Premier ICON'));
 await action(result,'preview-ticket','ICON');
 assert(!result.innerHTML.includes('class="locked-option"'),'ICON preview contains included workshops rather than locked ones');
+assert(!result.innerHTML.includes('Also included with ICON &amp; Premier ICON'));
 await action(result,'preview-ticket','GA');
 assert.match(result.innerHTML,/class="locked-option"/);
 await action(result,'edit');
@@ -99,6 +114,7 @@ await option('goal','Sales & Client Growth');
 await option('goal','Workflow Automation');
 await action(wizard,'edit-save');
 assert(!result.innerHTML.includes('class="locked-option"'),'removing qualifying goals hides the upgrade and locked cards immediately');
+assert(!result.innerHTML.includes('Also included with ICON &amp; Premier ICON'));
 await action(result,'edit');
 assert.match(wizard.innerHTML,/ChatGPT, Claude/);
 await section(2);
