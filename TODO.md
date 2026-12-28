@@ -8,6 +8,11 @@
 **Review:** [Embedded assessment](https://deploy-preview-2--aiicon2027.netlify.app/#assessment) · [Trainer directory](https://deploy-preview-2--aiicon2027.netlify.app/trainers/)  
 **Launch status:** RJ approved the Branch 2 production release Dec 27, 2026. Production deploy is published and the verified production cache is populated; live assessment and trainer directory passed the launch smoke test. The first automatic hourly refresh remains to be confirmed. Branch 1 (panel > panel) is inactive. Obtain explicit approval for future material production changes. Keep the established sponsor compliance notice below in effect; do not expose Sched credentials or private/unpublished/volunteer sessions.
 
+### Post-launch refinement — Dec 27
+
+- [x] Implement proposed three-times-daily refresh (04:00, 12:00, 20:00 UTC) with 10-hour freshness and 18-hour expiration; move successful update time to a small gray footer in the assessment and trainer directory, supporting both themes and excluding print. Delay/error notices remain prominent. Automated regression tests passed.
+- [ ] Obtain RJ approval, merge the refinement after the first hourly refresh check, and verify production cache continuity and the new scheduled cadence. Manually refresh immediately for urgent withdrawals or schedule changes.
+
 ### Release -- completed Branch 2 and verify production
 
 - [x] done: Populate the preview's Sched cache with a protected manual refresh. Dec 27 successful response: `validationOnly: false`, 30 public sessions (24 GA, 6 ICON), 30 exact composite matches, zero conflicts/unmatched records, 13 trainers, 12 bios and 12 photo URLs, 21 mapped learning tracks, 22 sessions with interests, and 21 with tools. The CSV remains authoritative for public content; private and volunteer records excluded. These are validation-time counts, not permanent targets. Re-prime a new deploy as needed.

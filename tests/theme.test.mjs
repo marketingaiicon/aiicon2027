@@ -55,6 +55,7 @@ for(const file of ['../trainers/index.html','../build-your-schedule/index.html']
  const html=fs.readFileSync(new URL(file,import.meta.url),'utf8');
  assert(html.includes('explore their expertise and workshops'));
  assert(!html.includes("the classes they're teaching"));
+ assert.match(html,/<div id="trainer-content"><\/div>\s*<\/section>\s*<p class="source-stamp" id="source-stamp" hidden><\/p>\s*<\/main>/);
 }
 const {isWorkshop,eventNoun}=await import('../aiicon-schedule/trainer-profile.mjs');
 assert(isWorkshop({subtype:'Workshop'}));assert(isWorkshop({subtype:'Masterclass'}));

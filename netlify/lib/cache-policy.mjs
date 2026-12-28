@@ -1,8 +1,9 @@
 // Only the currently published production deployment can access the durable store.
 // Requests/hostnames never select a store. All other deployments are isolated.
 export const cacheKey='verified-public-schedule';
-export const STALE_MS=2*60*60*1000;
-export const EXPIRE_MS=6*60*60*1000;
+// Scheduled refreshes are eight hours apart. Allow a short delay and one missed run.
+export const STALE_MS=10*60*60*1000;
+export const EXPIRE_MS=18*60*60*1000;
 export function cacheScope(context){
  return context?.deploy?.context==='production'&&context.deploy.published===true?'production':'deploy';
 }

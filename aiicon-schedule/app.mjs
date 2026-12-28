@@ -47,9 +47,11 @@ async function load(){
   data=d;
   trainerMap=new Map(data.trainers.map(t=>[t.id,t]));opts=deriveOptions(data.sessions,cfg);
   const notice=$('source-notice');
-  notice.classList.add('live');
+  notice.hidden=!data.stale;
+  notice.textContent=data.stale?'Schedule refresh delayed; showing the last verified schedule.':'';
   const stamp=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'}).format(new Date(data.updatedAt));
-  notice.textContent='Sched schedule data · Updated '+stamp+' CT'+(data.stale?' · Refresh delayed; showing the last verified schedule.':'');
+  $('source-stamp').textContent='Sched schedule data · Updated '+stamp+' CT';
+  $('source-stamp').hidden=false;
   steps=[
    {q:'Which ticket are you considering?',h:'Choose the pass you have or plan to buy. We’ll suggest a different one if it better fits your goals.'},
    {q:'',h:''},
@@ -60,7 +62,9 @@ async function load(){
   resetAnswers();renderWizard();route(false);
  }catch{
   data=null;
+  $('source-notice').hidden=false;
   $('source-notice').textContent='Live schedule data is temporarily unavailable.';
+  $('source-stamp').hidden=true;
   const fallback='<p>We couldn’t load the latest schedule. You can try again or view the official event directly on Sched.</p><div class="nav-actions"><button class="btn" type="button" data-retry-schedule>Try again</button><a class="btn primary" href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer">Open official Sched schedule</a></div>';
   $('wizard').innerHTML=fallback;
   $('trainer-content').innerHTML='<div class="panel">'+fallback+'</div>';
