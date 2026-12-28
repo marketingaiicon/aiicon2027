@@ -55,6 +55,7 @@ for(const file of ['../trainers/index.html','../build-your-schedule/index.html']
  const html=fs.readFileSync(new URL(file,import.meta.url),'utf8');
  assert(html.includes('explore their expertise and workshops'));
  assert(!html.includes("the classes they're teaching"));
+ assert.match(html,/<div id="trainer-content"><\/div>\s*<\/section>\s*<p class="source-stamp" id="source-stamp" hidden><\/p>\s*<\/main>/);
 }
 const {isWorkshop,eventNoun}=await import('../aiicon-schedule/trainer-profile.mjs');
 assert(isWorkshop({subtype:'Workshop'}));assert(isWorkshop({subtype:'Masterclass'}));
@@ -90,3 +91,9 @@ assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Ge
 assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get ICON Pass/);
 assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/registration"[^>]*>Get Premier ICON Pass/);
 console.log('PASS: descriptions-view agenda links throughout the site, registration paths unchanged.');
+
+// Result footer retains existing horizontal spacing, centers the wrapped legend and note.
+const css=fs.readFileSync(new URL('../aiicon-schedule/style.css',import.meta.url),'utf8');
+assert.match(css,/\.results-footer\{padding-block:20px\}/);
+assert.match(css,/\.legend\{[^}]*justify-content:center;text-align:center/);
+assert.match(css,/\.footnote\{[^}]*text-align:center/);
