@@ -42,3 +42,25 @@ frame.msg({type:'aiicon-assessment-theme',theme:'dark'});
 assert.equal(frame.rootAttrs.get('data-theme'),'dark');
 assert.equal(frame.links[0].href,'/trainers/?theme=dark');
 console.log('PASS: shared theme follows system, honors explicit toggles, carries theme through internal links, validates iframe messages, and keeps external URLs unchanged.');
+
+// Premier registration card deep-links to the loaded trainer section, retaining theme.
+assert.equal(inherited.window.AIICONTheme.link('/trainers/#premier-trainers'),'/trainers/?theme=dark#premier-trainers');
+const home=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const config=JSON.parse(fs.readFileSync(new URL('../aiicon-schedule/config.json',import.meta.url)));
+for(const [level,description] of Object.entries(config.levelDescriptions))assert(home.includes('<p>'+description+'</p>'),'Track '+level+' differs from homepage');
+assert.match(home,/Get Premier ICON Pass<\/a>\s*<a class="tier-premier-trainers-link" href="\/trainers\/#premier-trainers">Meet the Premier Trainers/);
+const app=fs.readFileSync(new URL('../aiicon-schedule/app.mjs',import.meta.url),'utf8');
+assert(app.includes('id="premier-trainers" tabindex="-1"')&&app.includes("premierHeading.scrollIntoView"));
+for(const file of ['../trainers/index.html','../build-your-schedule/index.html']){
+ const html=fs.readFileSync(new URL(file,import.meta.url),'utf8');
+ assert(html.includes('explore their expertise and workshops'));
+ assert(!html.includes("the classes they're teaching"));
+}
+const {isWorkshop,eventNoun}=await import('../aiicon-schedule/trainer-profile.mjs');
+assert(isWorkshop({subtype:'Workshop'}));assert(isWorkshop({subtype:'Masterclass'}));
+for(const subtype of ['Event','Panel','Reception','Lunch','Digital Readiness'])assert.equal(eventNoun({subtype}),'event');
+const fixture=JSON.parse(fs.readFileSync(new URL('./fixtures/verified-schedule.json',import.meta.url)));
+const justin=fixture.trainers.find(t=>t.name==='Justin Burns');
+const appearances=fixture.sessions.filter(s=>s.speakers.includes(justin.id));
+assert(appearances.some(isWorkshop));assert(appearances.some(s=>!isWorkshop(s)&&/Keynote/.test(s.title)));
+console.log('PASS: Premier trainer deep link and theme, aligned learning tracks, workshop terminology without mislabeling keynote/other events.');

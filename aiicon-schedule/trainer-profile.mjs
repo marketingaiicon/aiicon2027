@@ -27,3 +27,7 @@ export function shortDescription(value,limit=240){
  const word=prefix.lastIndexOf(' ');
  return text.slice(0,word>0?word:limit).trimEnd()+'…';
 }
+
+// Conference appearances retain their real event type instead of being mislabeled as workshops.
+export const isWorkshop=s=>['workshop','masterclass'].includes(String(s?.subtype||'').trim().toLowerCase());
+export const eventNoun=s=>isWorkshop(s)?'workshop':'event';

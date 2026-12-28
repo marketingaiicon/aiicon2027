@@ -1045,6 +1045,11 @@ h4 {
 .tier-premier-intro p { margin: 0; }
 .tier-benefit-detail { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: 400; line-height: 1.5; }
 .tier-premier-close { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
+.tier-premier-actions { display: flex; flex-direction: column; gap: var(--space-2); align-items: center; }
+.tier-premier-trainers-link { color: var(--color-primary-active); font-weight: 750; font-size: var(--text-sm); text-align: center; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; }
+.tier-premier-trainers-link:hover { color: var(--color-primary-shade); }
+[data-theme="dark"] .tier-premier-trainers-link { color: var(--color-primary-hover); }
+[data-theme="dark"] .tier-premier-trainers-link:hover { color: var(--color-primary); }
 .tier-features {
   display: flex;
   flex-direction: column;

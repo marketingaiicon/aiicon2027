@@ -25,8 +25,8 @@
     "3": "Advanced"
   },
   "levelDescriptions": {
-    "1": "Learn the basics of automation and creative AI tools, and leave with something you've built and can use right away.",
-    "2": "Build a workflow that connects AI to a tool you already use, and save hours, not minutes.",
+    "1": "New to putting AI to work? Learn the basics of automation and creative AI tools, and leave with something you've built and can use right away.",
+    "2": "Already using ChatGPT or similar tools? Build a workflow that connects AI to one of the tools you already use, and save hours, not minutes.",
     "3": "Build complete automations that connect three or more tools to AI, from start to finish."
   },
   "assessment": [
