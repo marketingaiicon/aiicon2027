@@ -83,14 +83,17 @@ export function makePlan(data,a,c,options,{lunchOn=true,choices={},recommendatio
  for(const day of [1,2,3]){
    const all=available.filter(s=>s.day===day).sort((a,b)=>a.start-b.start||a.end-b.end);
    const items=[],playground=all.filter(isPlayground);
+   const dr=day===1?all.filter(isReadiness):[];
+   // Sched may rename the opening masterclass and classify it as an ICON Workshop.
+   const openingMaster=s=>day===1&&(isMasterclass(s)||(s.access==='ICON'&&s.subtype==='Workshop'&&dr.some(r=>overlap(s,r))));
    const matchedLocked=s=>s.id===recommendation?.session||(isLeveled(s)&&s.level>0&&Math.abs(s.level-a.level)<=1&&(sessionInterestIds(s,c).some(g=>a.goals.includes(g))||sessionToolIds(s,c).some(t=>a.tools.includes(t))));
-   const markedLocked=showLocked?data.sessions.filter(s=>s.day===day&&eligible(s,'ICON')&&!eligible(s,a.ticket)&&!isPlayground(s)&&matchedLocked(s)).sort((a,b)=>a.start-b.start||a.end-b.end).map(s=>({...s,profileMatch:true})):[];
+   // The unlevelled opening masterclass is an all-level alternative for an upgraded pass:
+   // show it only with an actual upgrade recommendation, not as a fabricated profile match.
+   const openingAccessOption=s=>openingMaster(s)&&s.level===0;
+   const markedLocked=showLocked?data.sessions.filter(s=>s.day===day&&eligible(s,'ICON')&&!eligible(s,a.ticket)&&!isPlayground(s)&&(matchedLocked(s)||openingAccessOption(s))).sort((a,b)=>a.start-b.start||a.end-b.end).map(s=>({...s,profileMatch:matchedLocked(s)})):[];
    const placedLocked=new Set();
    const attachLocked=list=>{list.forEach(s=>placedLocked.add(s.id));return list};
    if(day===1){
-     const dr=all.filter(isReadiness);
-     // Sched may rename the opening masterclass and classify it as an ICON Workshop.
-     const openingMaster=s=>isMasterclass(s)||(s.access==='ICON'&&s.subtype==='Workshop'&&dr.some(r=>overlap(s,r)));
      const master=all.filter(openingMaster);
      const selected=isIcon(a.ticket)&&master.length?(choices.day1==='readiness'&&dr.length?dr[0]:master[0]):dr[0];
      all.filter(s=>!isReadiness(s)&&!openingMaster(s)&&!isPlayground(s)&&!isLeveled(s)).forEach(session=>items.push({session}));

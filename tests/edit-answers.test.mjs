@@ -80,6 +80,12 @@ await option('goal','Sales & Client Growth');
 await option('goal','Workflow Automation');
 await action(wizard,'edit-save');
 assert.match(result.innerHTML,/Consider ICON/);
+const day1html=result.innerHTML.split('<section class="day"')[1];
+assert.match(day1html,/Verizon Digital Readiness/);
+assert.match(day1html,/Recommended, but not included with your ticket/);
+assert.match(day1html,/<article class="locked-option" aria-label="The Future Is Now — not included with your ticket"/);
+assert(!day1html.includes('ICON Reception'));
+
 assert.match(result.innerHTML,/Recommended, but not included with your ticket/);
 assert(!result.innerHTML.includes('Other events not included with your ticket'));
 assert(!result.innerHTML.includes('Other events with ICON or Premier ICON'));
