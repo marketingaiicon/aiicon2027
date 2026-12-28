@@ -116,7 +116,9 @@ export function makePlan(data,a,c,options,{lunchOn=true,choices={}}={}){
        }
        const top=candidates[0];
        const near=candidates.filter(s=>s.sc>0&&top.sc-s.sc<=c.score.options);
-       const picked=near.find(s=>s.id===choices[key])||top;
+       // A manual selection stays selected when it remains eligible and compatible,
+       // even if a preference change moves it outside the recommended score range.
+       const picked=candidates.find(s=>s.id===choices[key])||top;
        chosen.push(picked);
        const alternatives=near.filter(s=>s.id!==picked.id);
        items.push({session:picked,key,alternatives,preferredId:top.id,locked:attachLocked(blockLocked)});

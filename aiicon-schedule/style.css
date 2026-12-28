@@ -236,3 +236,16 @@ html.embed-mode{scroll-behavior:auto}
 /* Direct landing point from the Premier ICON ticket card. */
 #premier-trainers{scroll-margin-top:18px}
 .premier-trainers-intro{max-width:72ch;margin:0 0 16px;color:var(--muted);font-size:.93rem;line-height:1.6}
+
+
+/* Targeted edits to a completed assessment. */
+.edit-options{display:grid;grid-template-columns:1fr;gap:10px}
+.edit-option{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:14px 18px;text-align:left;border:1px solid var(--control-border);border-radius:12px;background:var(--card);color:var(--navy);min-height:64px}
+.edit-option:hover{background:var(--hover-bg);border-color:var(--blue)}
+.edit-option small{display:block;margin-top:4px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.edit-option>span:last-child{font-size:1.45rem;color:var(--blue)}
+.text-action{border:0;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:.88rem;padding:10px 8px;min-height:44px;cursor:pointer}
+.text-action:hover{color:var(--blue)}
+.edit-back{color:var(--blue);padding-left:0;margin-bottom:12px}
+.experience-review{display:block;color:var(--blue);padding-left:0;margin-top:8px}
+.btn.edit-plan{border-color:var(--blue);color:var(--blue)}

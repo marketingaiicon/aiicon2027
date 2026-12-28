@@ -10,7 +10,7 @@ const safeUrl=value=>{try{const url=new URL(value);return url.protocol==='https:
 const plain=v=>esc(v);
 const paragraphs=v=>String(v||'').split(/\n\s*\n/).map(p=>'<p>'+plain(p.trim())+'</p>').join('');
 const levelClass={1:'beg',2:'int',3:'adv'};
-let cfg,data,opts,trainerMap,steps,step=0,questionIndex=0,answers={},state={ticket:null,level:null,goals:[],tools:[],privateBuild:false},selectedTicket=null,lunchOn=true,choices={},completed=false,plan=[],lastDialogTrigger=null,toastTimer;
+let cfg,data,opts,trainerMap,steps,step=0,questionIndex=0,answers={},state={ticket:null,level:null,goals:[],tools:[],privateBuild:false},selectedTicket=null,lunchOn=true,choices={},completed=false,plan=[],lastDialogTrigger=null,toastTimer,editSnapshot=null;
 const rootPath='/build-your-schedule',trainerPath='/trainers';
 const premierAnchor='#premier-trainers';
 const themeHref=path=>window.AIICONTheme?.link(path)||path;
@@ -93,8 +93,8 @@ function option({title,description='',value,type,selected=false,rank=0,price='',
  return '<button type="button" class="opt '+(selected?'sel ':'')+(multi?'mult':'')+'" aria-pressed="'+selected+'" data-type="'+attr(type)+'" data-value="'+attr(value)+'" data-focus="'+attr(token)+'" '+(disabled?'disabled':'')+'><span class="opt-top"><span class="opt-title">'+plain(title)+'</span>'+(rank?'<span class="rank">#'+rank+'</span>':selMark)+'</span>'+(price?'<span class="price">'+plain(price)+'</span>':'')+(description?'<small>'+plain(description)+'</small>':'')+extra+'</button>';
 }
 function renderWizard(keepFocus=false){
- const focus=keepFocus?focusToken():'';const stage=step===0?0:step<=2?1:2;const q=cfg.assessment[questionIndex];const cur=step===1?{q:q.q,h:q.multi?'Select any that apply, or skip.':''}:steps[step];
- let h='<div class="stage-progress" aria-label="'+labels[stage]+'"><ol>'+labels.map((label,i)=>'<li class="'+(i===stage?'on':i<stage?'done':'')+'" '+(i===stage?'aria-current="step"':'')+'>'+plain(label)+'</li>').join('')+'</ol><div class="steps" aria-hidden="true">'+labels.map((_,i)=>'<span class="'+(i===stage?'on':i<stage?'done':'')+'"></span>').join('')+'</div></div><h2 class="q" id="step-heading" tabindex="-1">'+plain(cur.q)+'</h2>'+(cur.h?'<p class="hint">'+plain(cur.h)+'</p>':'');
+ const focus=keepFocus?focusToken():'';const stage=step===0?0:step<=2?1:2;const q=cfg.assessment[questionIndex];const cur=step===1?{q:q.q,h:q.multi?'Select any that apply, or skip.':''}:editSnapshot&&step===2?{q:'Your learning track',h:''}:steps[step];
+ let h=(editSnapshot?'<button class="edit-back text-action" data-action="edit-menu">← All preferences</button>':'<div class="stage-progress" aria-label="'+labels[stage]+'"><ol>'+labels.map((label,i)=>'<li class="'+(i===stage?'on':i<stage?'done':'')+'" '+(i===stage?'aria-current="step"':'')+'>'+plain(label)+'</li>').join('')+'</ol><div class="steps" aria-hidden="true">'+labels.map((_,i)=>'<span class="'+(i===stage?'on':i<stage?'done':'')+'"></span>').join('')+'</div></div>')+'<h2 class="q" id="step-heading" tabindex="-1">'+plain(cur.q)+'</h2>'+(cur.h?'<p class="hint">'+plain(cur.h)+'</p>':'');
  let ok=true,next='Continue';
  if(step===0){h+='<div class="opts single-opts ticket-opts">'+cfg.tickets.map(t=>option({title:t.label,description:t.description,value:t.id,type:'ticket',price:t.price,selected:state.ticket===t.id})).join('')+'</div>';ok=state.ticket!==null}
  if(step===1){
@@ -109,8 +109,47 @@ function renderWizard(keepFocus=false){
  }
  if(step===3){h+='<div class="opts goal-opts">'+opts.interests.map(g=>option({title:g.label,value:g.id,type:'goal',selected:state.goals.includes(g.id),rank:state.goals.indexOf(g.id)+1,multi:true})).join('')+'</div><p class="hint ranking" aria-live="polite">'+state.goals.length+' selected (3 max)</p><label class="private-build"><input type="checkbox" id="private-build" '+(state.privateBuild?'checked':'')+'><span>I’d like one-on-one help building something specific to my business or work.</span></label>'}
  if(step===4){h+='<div class="opts tool-opts">'+opts.tools.map(t=>option({title:t.label,value:t.id,type:'tool',selected:state.tools.includes(t.id),multi:true})).join('')+'</div>';next=state.tools.length?'Build my schedule':'Skip &amp; build my schedule'}
- h+='<div class="nav-actions">'+(step===0?'<span></span>':'<button class="btn" data-action="back">Back</button>')+'<div class="right"><button class="btn primary" data-action="next" '+(!ok?'disabled':'')+'>'+next+'</button></div></div>';
+ if(editSnapshot&&step===2)h+='<button class="text-action experience-review" data-action="edit-experience">Review my experience answers</button>';
+ if(editSnapshot){h+='<div class="nav-actions"><div>'+(step===1?'<button class="btn" data-action="edit-prev">Back</button>':'<button class="text-action" data-action="edit-cancel">Cancel</button>')+'</div><div class="right">'+(step===1?'<button class="btn primary" data-action="next" '+(!ok?'disabled':'')+'>'+next+'</button>':'<button class="btn primary" data-action="edit-save">Update my schedule</button>')+'</div></div>';}
+ else h+='<div class="nav-actions">'+(step===0?'<span></span>':'<button class="btn" data-action="back">Back</button>')+'<div class="right"><button class="btn primary" data-action="next" '+(!ok?'disabled':'')+'>'+next+'</button></div></div>';
  $('wizard').innerHTML=h;restoreFocus(focus);
+}
+function resolvedLevel(){return state.level??assessLevel(assessScore(answers,cfg),cfg)}
+function showEditMenu(scroll=false){
+ const list=(selected,options)=>selected.map(id=>options.find(o=>o.id===id)?.label||id).join(', ')||'None selected';
+ const original=cfg.tickets.find(t=>t.id===selectedTicket)?.label;
+ const preferences=[
+  [0,'Ticket',ticketName()+(state.ticket!==selectedTicket?' (preview; selected '+original+')':'')],
+  [2,'Experience & learning track',cfg.levels[resolvedLevel()]],
+  [3,'Goals',list(state.goals,opts.interests)+(state.privateBuild?' · One-on-one help':'')],
+  [4,'Tools',list(state.tools,opts.tools)]
+ ];
+ $('wizard').innerHTML='<h2 class="q" id="step-heading" tabindex="-1">Edit my answers</h2><p class="hint">Change only what you need. Your other answers and compatible workshop choices will stay.</p><div class="edit-options">'+preferences.map(([index,label,value])=>'<button type="button" class="edit-option" data-action="edit-section" data-target="'+index+'"><span><strong>'+plain(label)+'</strong><small>'+plain(value)+'</small></span><span aria-hidden="true">›</span></button>').join('')+'</div><div class="nav-actions"><button class="text-action" data-action="edit-cancel">Cancel</button><div class="right"><button class="btn primary" data-action="edit-save">Update my schedule</button></div></div>';
+ $('step-heading').focus({preventScroll:true});if(scroll)scrollToAssessment($('wizard'));
+}
+function beginEdit(){
+ editSnapshot={state:structuredClone(state),answers:structuredClone(answers),selectedTicket,choices:{...choices},step,questionIndex};
+ $('result').hidden=true;$('wizard').hidden=false;showEditMenu(true);
+}
+function finishEdit(cancel=false){
+ if(!editSnapshot)return;
+ if(cancel){({state,answers,selectedTicket,choices,step,questionIndex}=editSnapshot)}
+ else state.level=resolvedLevel();
+ const previous=Object.keys(choices).length;
+ editSnapshot=null;
+ $('wizard').hidden=true;$('result').hidden=false;renderPlan();
+ if(!cancel){
+  // Keep only manual choices that are still scheduled; removed choices must not silently return.
+  const retained={};
+  for(const day of plan)for(const item of day.items){
+   if(item.key&&choices[item.key]===item.session?.id)retained[item.key]=choices[item.key];
+   if(day.day===1&&item.preferredId&&item.session&&choices.day1===(isReadiness(item.session)?'readiness':'masterclass'))retained.day1=choices.day1;
+  }
+  choices=retained;
+ }
+ $('result-heading').focus({preventScroll:true});scrollToAssessment($('result'));
+ if(cancel)restoreFocus('edit-plan');
+ else notify(previous>Object.keys(choices).length?'Schedule updated. Some previous choices no longer fit your plan.':'Schedule updated.');
 }
 function toggle(list,value,max=Infinity){const i=list.indexOf(value);if(i>=0)list.splice(i,1);else if(list.length<max)list.push(value);else return false;return true}
 function showStep(){
@@ -126,11 +165,19 @@ $('wizard').addEventListener('change',e=>{
 $('wizard').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.type){const t=b.dataset.type,v=b.dataset.value;
-  if(t==='ticket'){state.ticket=v;selectedTicket=v;step=1;questionIndex=0;showStep();return}
+  if(t==='ticket'){state.ticket=v;selectedTicket=v;if(editSnapshot){renderWizard(true);return}step=1;questionIndex=0;showStep();return}
   if(t==='goal'&&!toggle(state.goals,v,3)){notify('Remove one interest before choosing another.');return}
   if(t==='tool')toggle(state.tools,v);
-  if(t.startsWith('answer-')){const id=t.slice(7),q=cfg.assessment.find(x=>x.id===id);state.level=null;if(q.multi)toggle(answers[id],v);else {answers[id]=Number(v);advanceExperience();return}}
+  if(t.startsWith('answer-')){const id=t.slice(7),q=cfg.assessment.find(x=>x.id===id);if(q.multi){state.level=null;toggle(answers[id],v)}else {if(answers[id]!==Number(v))state.level=null;answers[id]=Number(v);advanceExperience();return}}
   renderWizard(true);return;
+ }
+ if(editSnapshot){
+  const action=b.dataset.action;
+  if(action==='edit-menu'){showEditMenu();return}
+  if(action==='edit-section'){step=Number(b.dataset.target);showStep();return}
+  if(action==='edit-experience'){step=1;questionIndex=0;showStep();return}
+  if(action==='edit-prev'){if(questionIndex>0)questionIndex--;else step=2;showStep();return}
+  if(action==='edit-cancel'||action==='edit-save'){finishEdit(action==='edit-cancel');return}
  }
  if(b.dataset.action==='back'){if(step===1&&questionIndex>0)questionIndex--;else{step=Math.max(0,step-1);if(step===1)questionIndex=cfg.assessment.length-1;}showStep();}
  if(b.dataset.action==='next'){
@@ -194,7 +241,7 @@ function renderPlan(keepFocus=false){
  if(state.ticket==='GA'&&!showRecommendation)h+='<p class="plan-access-info">'+plain(accessText)+'</p>';
  if(state.ticket==='PREMIER')h+='<div class="note gold"><strong>Premier ICON:</strong> you also get two private, 90-minute workshops. Book two Premier trainers or the same trainer twice ('+plain(cfg.premierTrainers.join(', '))+'). Scheduling details will be shared.</div>';
  const lunchEvents=data.sessions.filter(s=>eligible(s,state.ticket)&&isLunch(s)&&[2,3].includes(s.day));
- h+='<div class="toolbar">'+(isIcon(state.ticket)&&lunchEvents.length?'<label class="lunch-control"><input type="checkbox" id="lunch-toggle" '+(lunchOn?'checked':'')+' data-focus="lunch-toggle"><span>Include the ICON Luncheon<small>'+plain(lunchEvents.map(s=>'Day '+s.day+': '+timeRange(s)).join(' · '))+'</small></span></label>':'<span></span>')+'<div class="actions"><button class="btn" data-action="print">Print / save as PDF</button><button class="btn" data-action="copy">Copy my plan</button><button class="btn" data-action="restart">Start over</button><a class="btn" href="'+attr(cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer">Open Sched</a></div></div><div class="days">';
+ h+='<div class="toolbar">'+(isIcon(state.ticket)&&lunchEvents.length?'<label class="lunch-control"><input type="checkbox" id="lunch-toggle" '+(lunchOn?'checked':'')+' data-focus="lunch-toggle"><span>Include the ICON Luncheon<small>'+plain(lunchEvents.map(s=>'Day '+s.day+': '+timeRange(s)).join(' · '))+'</small></span></label>':'<span></span>')+'<div class="actions"><button class="btn edit-plan" data-action="edit" data-focus="edit-plan">Edit my answers</button><button class="btn" data-action="print">Print / save as PDF</button><button class="btn" data-action="copy">Copy my plan</button><button class="text-action" data-action="restart">Start over</button><a class="btn" href="'+attr(cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer">Open Sched</a></div></div><div class="days">';
  for(const day of plan){
   h+='<section class="day" aria-label="'+attr(cfg.days[day.day])+'"><div class="day-header"><h3>'+plain(cfg.days[day.day])+'</h3><small>'+(day.day===1?'Opening day':'Workshops')+'</small></div>';
   if(day.playground.length)h+='<aside class="empty playground-hours"><strong>Digital Playground hours</strong>'+day.playground.map(s=>plain(playgroundHours(s))).join('<br>')+'</aside>';
@@ -214,6 +261,7 @@ $('result').addEventListener('click',async e=>{
  if(a==='swap'){const day=btn.dataset.key;choices[day]=btn.dataset.target;renderPlan();const item=[...$('result').querySelectorAll('[data-session]')].find(x=>x.dataset.session===btn.dataset.target);if(item){item.tabIndex=-1;item.focus({preventScroll:true})}notify('Schedule updated. Your plan has been checked for overlaps.')}
  if(a==='day1'){const target=btn.dataset.sessionTarget;choices.day1=btn.dataset.target;renderPlan();const item=[...$('result').querySelectorAll('[data-session]')].find(x=>x.dataset.session===target);if(item){item.tabIndex=-1;item.focus({preventScroll:true})}notify('Opening-day schedule updated.')}
  if(a==='preview-ticket'){state.ticket=btn.dataset.target;choices={};renderPlan();$('result-heading').focus({preventScroll:true});scrollToAssessment($('result'));}
+ if(a==='edit')beginEdit();
  if(a==='print')window.print();
  if(a==='copy'){
   const txt=formatPlanText(plan,cfg,state,speakerNames);
@@ -224,7 +272,7 @@ $('result').addEventListener('click',async e=>{
    if(ok)copied();else window.prompt('Copy your schedule:',txt);
   }
  }
- if(a==='restart'){state={ticket:null,level:null,goals:[],tools:[],privateBuild:false};selectedTicket=null;questionIndex=0;step=0;resetAnswers();lunchOn=true;choices={};completed=false;$('result').hidden=true;$('wizard').hidden=false;renderWizard();$('step-heading').focus({preventScroll:true});scrollToAssessment($('wizard'));}
+ if(a==='restart'){editSnapshot=null;state={ticket:null,level:null,goals:[],tools:[],privateBuild:false};selectedTicket=null;questionIndex=0;step=0;resetAnswers();lunchOn=true;choices={};completed=false;$('result').hidden=true;$('wizard').hidden=false;renderWizard();$('step-heading').focus({preventScroll:true});scrollToAssessment($('wizard'));}
 });
 function playgroundHours(s){return timeRange(s)+(s.room?' · '+s.room:'')}
 const initials=n=>n.replace(/^Dr\.\s*/i,'').replace(/"[^"]*"/g,'').trim().split(/\s+/).map(x=>x.charAt(0)).filter(Boolean).filter((_,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
@@ -240,7 +288,7 @@ function renderTrainers(){
  const ts=data.trainers.filter(t=>valid.has(t.id)&&(!query||[t.name,t.company,t.position].join(' ').toLowerCase().includes(query))).sort((a,b)=>sortKey(a).localeCompare(sortKey(b))||a.name.localeCompare(b.name));
  let h='';for(const [isPremier,list] of [[true,ts.filter(premiere)],[false,ts.filter(t=>!premiere(t))]])if(list.length){
   h+='<h2 class="section-title"'+(isPremier?' id="premier-trainers" tabindex="-1"':'')+'>'+(isPremier?'Premier Trainers':'Trainers')+'</h2>';
-  if(isPremier)h+='<p class="premier-trainers-intro">Explore each trainer’s expertise and workshops to see what you could build together. Premier ICON includes two private, 90-minute workshops; arrangements follow registration.</p>';
+  if(isPremier)h+='<p class="premier-trainers-intro">Explore each trainer’s expertise and workshops to see what you could build together. Premier ICON includes two private, 90-minute workshops. Premier ICON meets you where you are. Work with two different trainers, or go deeper with the same one twice.</p>';
   h+='<div class="trainer-grid">'+list.map(trainerCard).join('')+'</div>';
  }
  $('trainer-content').innerHTML=h||'<div class="empty">No trainers match your search.</div>';applyAvatars($('trainer-content'));
