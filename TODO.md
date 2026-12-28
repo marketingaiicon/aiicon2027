@@ -11,7 +11,7 @@
 ### Post-launch refinement — Dec 27
 
 - [x] Fix Day 1 locked workshop suggestion in review: the unlevelled opening masterclass (currently The Future Is Now) appears beneath Digital Readiness for GA only when ICON or Premier ICON is recommended. It remains non-selectable and absent from copy/print; no unrelated reception, private or unpublished sessions; ICON/Premier swap unchanged. Regression tests passed.
-- [ ] Obtain approval to publish Day 1 suggestion fix; verify upgraded and non-upgraded GA plans live.
+- [x] done: RJ approved; PR #4 merged (`cb85a5e`), production Netlify deploy `6b31cf7843ae95ec7539b4dd` ready Dec 27. Live GA advanced plan with qualifying goals showed non-selectable The Future Is Now below Digital Readiness; ICON preview selected the masterclass and had zero locked cards; editing goals to remove upgrade yielded zero locked cards. First scheduled refresh verification remains pending at 10:05 PM CT.
 
 - [x] Implement proposed three-times-daily refresh (04:00, 12:00, 20:00 UTC) with 10-hour freshness and 18-hour expiration; move successful update time to a small gray footer in the assessment and trainer directory, supporting both themes and excluding print. Delay/error notices remain prominent. Automated regression tests passed.
 - [x] RJ approved the three-times-daily refresh and final footer refinements Dec 27, including a centered legend and lunch note, 20px vertical spacing, and a linked Sched descriptions page. All automated regression tests passed.
