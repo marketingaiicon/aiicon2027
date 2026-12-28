@@ -43,7 +43,85 @@ assert.equal(profileIcon({name:'A Person',url:'javascript:alert(1)'}),'');
 assert.equal(shortDescription('A short description.'),'A short description.');
 const excerpt=shortDescription('A workshop description. '.repeat(20));assert(excerpt.length<=240);assert(excerpt.startsWith('A workshop description.'));
 const words=shortDescription('A longer description without punctuation '.repeat(20));assert(words.length<=241);assert(words.endsWith('…'));
-console.log('PASS: only Sched URL, generic external-link icon, new-tab safety, escaped label and URL, no social fallback, missing URL, compact session excerpts.');
+const {organizerLinkedIn}=await import('../aiicon-schedule/trainer-links.mjs');
+const verifiedTrainerLinks=[
+ {
+  "id": "bossupcoaching",
+  "name": "Michelle Ousley",
+  "expected": "https://www.linkedin.com/in/michelleousley/"
+ },
+ {
+  "id": "christina_friloux.2ajufrdd",
+  "name": "Christina Friloux",
+  "expected": "https://www.linkedin.com/in/christinafriloux"
+ },
+ {
+  "id": "gibranjones",
+  "name": "Gibran Jones",
+  "expected": "https://www.linkedin.com/in/gibranjones"
+ },
+ {
+  "id": "justin_burns.2agtbw9a",
+  "name": "Justin Burns",
+  "expected": "https://www.linkedin.com/in/justinburnsofficial/"
+ },
+ {
+  "id": "maria_elena_duron_google.2ajug56c",
+  "name": "Maria Elena Duron",
+  "expected": "https://linkedin.com/in/mariaduron"
+ },
+ {
+  "id": "minu_mohan.2aia3l5o",
+  "name": "Minu Mohan",
+  "expected": "https://www.linkedin.com/in/minu-mohan-tx"
+ },
+ {
+  "id": "omaikofi",
+  "name": "Dr. Omai Kofi",
+  "expected": "https://www.linkedin.com/in/dr-omai-kofi%E2%84%A2%EF%B8%8F-743622191/"
+ },
+ {
+  "id": "rahgna_j_lewis.2ajufem8",
+  "name": "Rahgna J. Lewis",
+  "expected": "https://www.linkedin.com/in/justrjlewis/"
+ },
+ {
+  "id": "silvana_pimentel.2aia4abc",
+  "name": "Silvana Pimentel",
+  "expected": "https://www.linkedin.com/in/silvana-pimentel1"
+ },
+ {
+  "id": "staci_williams.896n5sz",
+  "name": "Staci Williams",
+  "expected": "https://www.linkedin.com/in/staci-williams1/"
+ },
+ {
+  "id": "teri132",
+  "name": "Teri Moten",
+  "expected": "https://www.linkedin.com/in/terimoten/"
+ },
+ {
+  "id": "theaiconsultantpros1",
+  "name": "Divine Devon",
+  "expected": "https://www.linkedin.com/in/aiconsultant"
+ }
+];
+for(const t of verifiedTrainerLinks){
+ const link=organizerLinkedIn(t);
+ assert.equal(link,t.expected,t.name);
+ const rendered=profileIcon({...t,url:'https://example.com/'});
+ assert.equal((rendered.match(/<a /g)||[]).length,1);
+ assert.ok(rendered.includes('href="'+t.expected+'"'),t.name);
+ assert.match(rendered,/trainer-linkedin-mark/);
+ assert.match(rendered,/LinkedIn profile/);
+ assert.match(rendered,/target="_blank"/);
+}
+assert.equal(organizerLinkedIn({id:'rj',name:'Rahgna "RJ" Lewis'}),'https://www.linkedin.com/in/justrjlewis/');
+assert.equal(organizerLinkedIn({id:'gibranjones',name:'Not Gibran'}),'');
+assert.equal(organizerLinkedIn({id:'unverified-id',name:'Gibran Jones'}),'');
+assert.match(profileIcon({id:'unverified-id',name:'New Trainer',url:'https://example.com/'}),/href="https:\/\/example.com\/"/);
+assert.equal(profileIcon({id:'unverified-id',name:'New Trainer'}),'');
+console.log('PASS: organizer-preferred LinkedIn for all 12 verified trainers and historical fixtures, one link, identity mismatch and safe Sched URL fallback, new-tab safety and compact excerpts.');
 
 const {descriptionBlocks,formatWorkshopDescription,cleanDescriptionText,descriptionListsTools}=await import('../aiicon-schedule/session-description.mjs');
 const flattened="Intro.Who It's ForBusiness owners.What You'll Walk Away With- A plan.- Your own tool.What You'll NeedYour laptop.Tool(s):ChatGPT";
