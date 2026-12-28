@@ -132,6 +132,38 @@ for(const level of [1,2,3]){
 }
 console.log('PASS: Day 1 unlevelled masterclass shown beside Digital Readiness only for recommended upgrades, never selectable on GA, not a false profile match; hidden/restricted sessions excluded.');
 
+const benefitIds=p=>p.flatMap(d=>d.upgradeBenefits.map(s=>s.id));
+const liveBenefits=liveFixture.sessions.filter(s=>s.access==='ICON'&&['Reception','Lunch'].includes(s.subtype));
+assert.equal(liveBenefits.length,3);
+for(const level of [1,2,3]){
+ const a=profile('GA',level,[]);
+ assert(!benefitIds(makePlan(liveFixture,a,c,liveOptions)).length);
+ for(const ticket of ['ICON','PREMIER']){
+  const plan=makePlan(liveFixture,a,c,liveOptions,{recommendation:{ticket}});
+  assert.deepEqual(benefitIds(plan),liveBenefits.map(s=>s.id));
+  for(const day of plan){
+   assert.equal(day.upgradeBenefits.length,1);
+   assert.equal(day.upgradeBenefits[0].day,day.day);
+   assert(!day.items.some(i=>i.session?.id===day.upgradeBenefits[0].id));
+  }
+  assert(!list(plan).some(s=>s.access==='ICON'));
+  assert(!lockedIds(plan).some(id=>benefitIds(plan).includes(id)));
+ }
+ for(const ticket of ['ICON','PREMIER']){
+  const standard=makePlan(liveFixture,{...a,ticket},c,liveOptions);
+  assert(!benefitIds(standard).length);
+  assert.equal(list(standard).filter(s=>liveBenefits.some(b=>b.id===s.id)).length,3);
+  const noLunch=makePlan(liveFixture,{...a,ticket},c,liveOptions,{lunchOn:false});
+  assert.equal(list(noLunch).filter(s=>liveBenefits.some(b=>b.id===s.id)).length,1);
+ }
+ for(const flags of [{secret:true},{published:false},{access:'Volunteer'}]){
+  const changed={...liveFixture,sessions:liveFixture.sessions.map(s=>liveBenefits.some(b=>b.id===s.id)?{...s,...flags}:s)};
+  assert(!benefitIds(makePlan(changed,a,c,liveOptions,{recommendation:{ticket:'ICON'}})).length);
+ }
+}
+console.log('PASS: reception and both luncheons are separate, public-only upgrade benefits; no-upgrade GA and ICON/Premier previews contain no locked benefits, luncheon opt-out remains intact.');
+
+
 
 // The copied plan is the actual selected itinerary, with portable plain-text links.
 const {formatPlanText}=await import('../aiicon-schedule/plan-export.mjs');
@@ -144,6 +176,7 @@ const namesFor=s=>(s.speakers||[]).map(id=>exportedSource.trainers.find(t=>t.id=
 const lockedPlan=makePlan(exportedSource,exportProfile,c,exportedOptions,{recommendation:{ticket:'ICON'}});
 assert(lockedIds(lockedPlan).includes(opening.id));
 assert(!formatPlanText(lockedPlan,c,exportProfile,namesFor).includes(opening.title));
+for(const b of liveBenefits)assert(!formatPlanText(lockedPlan,c,exportProfile,namesFor).includes(b.title)&&!formatPlanText(lockedPlan,c,exportProfile,namesFor).includes(b.url));
 const copiedText=formatPlanText(swapped,c,exportProfile,namesFor);
 assert.match(copiedText,/AI ICON 2027 — General Admission \/ Beginner/);
 assert.equal((copiedText.match(/Digital Playground hours:/g)||[]).length,2);
@@ -162,6 +195,7 @@ console.log('PASS: readable copied schedule with labeled indented links, blank l
 
 const {formatPrintPlan}=await import('../aiicon-schedule/plan-export.mjs');
 assert(!formatPrintPlan(lockedPlan,c,exportProfile,namesFor).includes(opening.title));
+for(const b of liveBenefits)assert(!formatPrintPlan(lockedPlan,c,exportProfile,namesFor).includes(b.title)&&!formatPrintPlan(lockedPlan,c,exportProfile,namesFor).includes(b.url));
 const printHtml=formatPrintPlan(swapped,c,exportProfile,namesFor);
 assert.match(printHtml,/AI ICON 2027 · My Schedule/);
 assert.match(printHtml,/All times Central/);

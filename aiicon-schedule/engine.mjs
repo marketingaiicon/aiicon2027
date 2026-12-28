@@ -4,6 +4,7 @@ export const eligible=(s,ticket)=>s.published===true&&s.secret!==true&&['General
 export const isReadiness=s=>s.subtype==='Digital Readiness'||/digital readiness/i.test(s.title);
 export const isPlayground=s=>/digital playground/i.test(s.title);
 export const isLunch=s=>s.subtype==='Lunch'||/\bicon luncheon\b/i.test(s.title);
+const isUpgradeBenefit=s=>isLunch(s)||s.subtype==='Reception'||/\bicon reception\b/i.test(s.title);
 export const isLeveled=s=>(['Workshop','Panel'].includes(s.subtype)&&[1,2,3].includes(s.level))||isReadiness(s);
 export const isMasterclass=s=>s.subtype==='Masterclass'||/masterclass/i.test(s.title);
 export function fmt(m){const h=Math.floor(m/60),min=m%60;return (h%12||12)+':'+String(min).padStart(2,'0')+' '+(h>=12?'PM':'AM')}
@@ -90,7 +91,11 @@ export function makePlan(data,a,c,options,{lunchOn=true,choices={},recommendatio
    // The unlevelled opening masterclass is an all-level alternative for an upgraded pass:
    // show it only with an actual upgrade recommendation, not as a fabricated profile match.
    const openingAccessOption=s=>openingMaster(s)&&s.level===0;
-   const markedLocked=showLocked?data.sessions.filter(s=>s.day===day&&eligible(s,'ICON')&&!eligible(s,a.ticket)&&!isPlayground(s)&&(matchedLocked(s)||openingAccessOption(s))).sort((a,b)=>a.start-b.start||a.end-b.end).map(s=>({...s,profileMatch:matchedLocked(s)})):[];
+   const restricted=showLocked?data.sessions.filter(s=>s.day===day&&eligible(s,'ICON')&&!eligible(s,a.ticket)&&!isPlayground(s)).sort((a,b)=>a.start-b.start||a.end-b.end):[];
+   // Fixed networking benefits are display-only, separate from personalized recommendations
+   // and scheduled items, so they never affect selection, overlap checks, copy or print.
+   const upgradeBenefits=restricted.filter(isUpgradeBenefit);
+   const markedLocked=restricted.filter(s=>!isUpgradeBenefit(s)&&(matchedLocked(s)||openingAccessOption(s))).map(s=>({...s,profileMatch:matchedLocked(s)}));
    const placedLocked=new Set();
    const attachLocked=list=>{list.forEach(s=>placedLocked.add(s.id));return list};
    if(day===1){
@@ -130,7 +135,7 @@ export function makePlan(data,a,c,options,{lunchOn=true,choices={},recommendatio
      }
    }
    items.sort((a,b)=>(a.session?.start??a.start)-(b.session?.start??b.start));
-   days.push({day,items,playground,otherLocked:markedLocked.filter(s=>!placedLocked.has(s.id))});
+   days.push({day,items,playground,upgradeBenefits,otherLocked:markedLocked.filter(s=>!placedLocked.has(s.id))});
  }
  return days;
 }
