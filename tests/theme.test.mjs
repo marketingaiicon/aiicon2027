@@ -97,3 +97,6 @@ const css=fs.readFileSync(new URL('../aiicon-schedule/style.css',import.meta.url
 assert.match(css,/\.results-footer\{padding-block:20px\}/);
 assert.match(css,/\.legend\{[^}]*justify-content:center;text-align:center/);
 assert.match(css,/\.footnote\{[^}]*text-align:center/);
+
+// Use a centered drawn checkmark instead of a font-dependent glyph.
+assert.match(css,/\.mult\.sel \.selection:after\{content:"";width:9px;height:5px;box-sizing:border-box;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY\(-1\.5px\) rotate\(-45deg\)\}/);
