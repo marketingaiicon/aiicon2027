@@ -1,46 +1,6 @@
 (function () {
   'use strict';
 
-  /* ---------- Light/dark mode toggle ----------
-     No browser storage persistence is used (it is unavailable in the
-     sandboxed preview and is avoided site-wide). The theme follows the
-     visitor's system preference on load and can be toggled for the
-     current page view via the header button. */
-  var themeToggle = document.getElementById('themeToggle');
-  var htmlEl = document.documentElement;
-  var userChoseTheme = false;
-
-  function applyThemeUI(theme) {
-    if (!themeToggle) return;
-    var isDark = theme === 'dark';
-    themeToggle.setAttribute('aria-pressed', String(isDark));
-    themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-  }
-
-  var currentTheme = htmlEl.getAttribute('data-theme') || 'light';
-  applyThemeUI(currentTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      currentTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      htmlEl.setAttribute('data-theme', currentTheme);
-      userChoseTheme = true;
-      applyThemeUI(currentTheme);
-    });
-  }
-
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var mqHandler = function (e) {
-      if (userChoseTheme) return; // user has an explicit choice this session, stop following system
-      var next = e.matches ? 'dark' : 'light';
-      htmlEl.setAttribute('data-theme', next);
-      applyThemeUI(next);
-    };
-    if (mq.addEventListener) mq.addEventListener('change', mqHandler);
-    else if (mq.addListener) mq.addListener(mqHandler);
-  }
-
   /* ---------- Sticky header: always visible while scrolling ---------- */
   var header = document.getElementById('site-header');
   window.addEventListener(
@@ -162,65 +122,6 @@
     });
   } else {
     statEls.forEach(animateCount);
-  }
-
-  /* ---------- Schedule assessment ---------- */
-  var assessmentForm = document.getElementById('assessmentForm');
-  if (assessmentForm) {
-    var paths = {
-      start: {
-        tier: 'Path 1 · Beginner',
-        title: 'START',
-        desc: "Learn core AI tools and safe, practical prompting — no prior experience required."
-      },
-      apply: {
-        tier: 'Path 2 · Intermediate',
-        title: 'APPLY',
-        desc: 'Build workflows for business, operations, and education you can use Monday morning.'
-      },
-      build: {
-        tier: 'Path 3 · Advanced',
-        title: 'BUILD',
-        desc: 'Create agents, automations, and AI-enabled systems that run without you in the loop.'
-      }
-    };
-
-    assessmentForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var data = new FormData(assessmentForm);
-      var comfort = data.get('comfort');
-      var goal = data.get('goal');
-      var tier = data.get('tier');
-
-      var scores = { start: 0, apply: 0, build: 0 };
-      if (comfort && scores.hasOwnProperty(comfort)) scores[comfort] += 1;
-      if (goal && scores.hasOwnProperty(goal)) scores[goal] += 2; // goal counts more toward the recommendation
-
-      var top = 'apply';
-      var best = -1;
-      Object.keys(scores).forEach(function (key) {
-        if (scores[key] > best) {
-          best = scores[key];
-          top = key;
-        }
-      });
-
-      var chosen = paths[top];
-      document.getElementById('resultTierLabel').textContent = chosen.tier;
-      document.getElementById('resultTitle').textContent = chosen.title;
-      document.getElementById('resultDesc').textContent = chosen.desc;
-
-      var noteEl = document.getElementById('resultTierNote');
-      if (tier === 'general') {
-        noteEl.textContent = 'Heads up: Day One Masterclasses are reserved for ICON Tier and up — upgrade your ticket if you want in.';
-      } else {
-        noteEl.textContent = 'Your ticket includes Day One Masterclass access — look for it once the full schedule is confirmed.';
-      }
-
-      var resultEl = document.getElementById('assessmentResult');
-      resultEl.hidden = false;
-      resultEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
   }
 
   /* ---------- Routed contact tabs (Attendee / Exhibitor / Sponsor / Trainer) ---------- */

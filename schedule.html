@@ -13,18 +13,10 @@
 <link rel="preconnect" href="https://api.fontshare.com" />
 <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,500&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
 
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme-colors.css" />
 <link rel="stylesheet" href="./base.css" />
 <link rel="stylesheet" href="./style.css" />
-<script>
-(function () {
-  try {
-    var theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'light');
-  }
-})();
-</script>
 
 <script type="application/ld+json">
 {
@@ -67,7 +59,7 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
         </svg>
       </button>
-      <a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm header-register">Get Tickets</a>
+      <a href="https://aiicon2027.sched.com/registration" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm header-register">Get Tickets</a>
       <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
@@ -79,11 +71,11 @@
       <a href="./index.html#paths">Why Attend</a>
       <a href="./index.html#ways-in">Ways In</a>
       <a href="./index.html#assessment">My Learning Path</a>
-      <a href="./schedule.html" class="is-active-page">Full Schedule</a>
+      <a href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer">Full Schedule</a>
       <a href="./index.html#reviews">Reviews</a>
       <a href="./index.html#hotels">Hotels</a>
       <a href="./index.html#contact">Contact</a>
-      <a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:.5rem;">Get Tickets</a>
+      <a href="https://aiicon2027.sched.com/registration" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="margin-top:.5rem;">Get Tickets</a>
     </nav>
   </div>
 </header>
@@ -137,7 +129,7 @@
       <span>Contact</span>
     </a>
     
-    <a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer" class="sidebar-link sidebar-link--cta" data-section="register">
+    <a href="https://aiicon2027.sched.com/registration" target="_blank" rel="noopener noreferrer" class="sidebar-link sidebar-link--cta" data-section="register">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6M2 7h20v5H2z"/>
         <path d="M12 22V7M12 7a2.5 2.5 0 1 1-2.5-2.5C11 4.5 12 7 12 7ZM12 7a2.5 2.5 0 1 0 2.5-2.5C13 4.5 12 7 12 7Z"/>
@@ -169,15 +161,15 @@
     <div class="schedule-embed reveal">
       <iframe
         id="schedIframe"
-        src="https://aiicon2027.sched.com/"
+        src="https://aiicon2027.sched.com/list/descriptions"
         title="AIICON 2027 Sched schedule"
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"
       ></iframe>
       <noscript>
-        <p class="schedule-embed-fallback">Your browser blocked the embedded schedule. <a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer">Open the full Sched schedule in a new tab.</a></p>
+        <p class="schedule-embed-fallback">Your browser blocked the embedded schedule. <a href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer">Open the full Sched schedule in a new tab.</a></p>
       </noscript>
-      <p class="schedule-embed-fallback" id="schedFallback">Not loading, or does it look off? <a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer">Open the full Sched schedule in a new tab.</a></p>
+      <p class="schedule-embed-fallback" id="schedFallback">Not loading, or does it look off? <a href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer">Open the full Sched schedule in a new tab.</a></p>
     </div>
   </div>
 </section>
@@ -205,7 +197,7 @@
         <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="AIICON on Instagram">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
         </a>
-        <a href="https://aiicon2027.sched.com/" target="_blank" rel="noopener noreferrer" aria-label="AIICON on Sched">
+        <a href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer" aria-label="AIICON on Sched">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </a>
       </div>
@@ -225,7 +217,7 @@
       <h4>Attend</h4>
       <ul role="list">
         <li><a href="./index.html#register">Registration Tiers</a></li>
-        <li><a href="./schedule.html">Full Sched Agenda</a></li>
+        <li><a href="https://aiicon2027.sched.com/list/descriptions" target="_blank" rel="noopener noreferrer">Full Sched Agenda</a></li>
         <li><a href="./index.html#hotels">Hotels</a></li>
       </ul>
     </div>

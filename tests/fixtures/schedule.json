@@ -1,0 +1,901 @@
+{
+  "source": "preview",
+  "updatedAt": "2026-12-11",
+  "notice": "Preview snapshot from the supplied mockup. Session links, remaining trainer photos, and unconfirmed items are pending Sched sync.",
+  "sessions": [
+    {
+      "id": "preview-0",
+      "day": 2,
+      "start": 540,
+      "end": 630,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Prompt Like a Pro",
+      "interests": [
+        "AI Strategy & Planning"
+      ],
+      "tools": "Determined by Meta",
+      "toolIds": [
+        "chatgpt",
+        "claude",
+        "google"
+      ],
+      "description": "",
+      "speakers": [
+        "gibran"
+      ],
+      "company": "META",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-1",
+      "day": 2,
+      "start": 555,
+      "end": 645,
+      "room": "Longhorn",
+      "level": 2,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Build an AI Second Brain You Can Trust",
+      "interests": [
+        "AI Assistants & Agents",
+        "Operations & Data Systems"
+      ],
+      "tools": "LLM of choice (paid plan), Obsidian",
+      "toolIds": [
+        "claude"
+      ],
+      "description": "Stop re-explaining yourself to AI. In this hands-on workshop, you'll use Claude to build an AI second brain (a set of plain files you own and control that work with any AI tool) and Obsidian to see exactly what's guiding its answers. You'll also see how MCP connectors let AI work directly with your notes and other tools. You'll leave with a starter second brain for a task you do every week. No coding needed.",
+      "speakers": [
+        "christina"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-2",
+      "day": 2,
+      "start": 570,
+      "end": 660,
+      "room": "Chisholm Trail",
+      "level": 3,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "You're an Entrepreneur (No Matter Your Career Path) and I'll Show You Why",
+      "interests": [
+        "AI Assistants & Agents",
+        "Operations & Data Systems"
+      ],
+      "tools": "ChatGPT, Gemini Notebook, Perplexity, ClickUp, Email",
+      "toolIds": [
+        "chatgpt",
+        "research"
+      ],
+      "description": "An operations workshop on configuring AI as a company \"CEO\" to run business infrastructure using connected tools like NotebookLM, Perplexity, ClickUp and Gmail.",
+      "speakers": [
+        "divine"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-3",
+      "day": 2,
+      "start": 660,
+      "end": 750,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Busy Is Not Strategy: Your 7-Day Action Plan",
+      "interests": [
+        "AI Strategy & Planning"
+      ],
+      "tools": "ChatGPT",
+      "toolIds": [
+        "chatgpt"
+      ],
+      "description": "Find where AI could make a useful difference in your business. Using AI, we'll explore your everyday processes, choose one priority, and create a realistic seven-day plan specific to your work. You'll leave with a shortlist of practical AI opportunities, one priority process showing where AI can help and where human review belongs, and a seven-day action plan.",
+      "speakers": [
+        "staci"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-4",
+      "day": 2,
+      "start": 675,
+      "end": 765,
+      "room": "Longhorn",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Weekly Status Solved: Build Your Team Hub in Airtable",
+      "interests": [
+        "Operations & Data Systems"
+      ],
+      "tools": "Airtable (free account)",
+      "toolIds": [
+        "airtable"
+      ],
+      "description": "Part 1 of 2. No coding. No experience. In this hands-on, beginner-friendly workshop, you'll build a weekly team status system from scratch in Airtable: a table that keeps your data clean, a form your team can fill in from anywhere, and a live dashboard. Bring a laptop and a free Airtable account.",
+      "speakers": [
+        "jimmy"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-5",
+      "day": 2,
+      "start": 690,
+      "end": 780,
+      "room": "Chisholm Trail",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Create Your AI Clone: AI Video in Your Voice",
+      "interests": [
+        "AI Video & Storytelling",
+        "Marketing & Brand Content"
+      ],
+      "tools": "HeyGen",
+      "toolIds": [
+        "heygen"
+      ],
+      "description": "Imagine sharing a welcome message, explaining an offer, or creating content in another language without starting every video from scratch. In this hands-on workshop, you'll plan where an AI version of yourself could help, write a short script, and learn the steps for creating a video avatar. You'll practice the workflow with a stock avatar, then leave with a script, a review checklist, and a repeatable process for creating your own AI clone.",
+      "speakers": [
+        "silvana"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-6",
+      "day": 2,
+      "start": 810,
+      "end": 900,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Rethink How You Share Information and Engage Your Audience",
+      "interests": [
+        "Marketing & Brand Content",
+        "Sales & Client Growth"
+      ],
+      "tools": "Your preferred AI assistant",
+      "toolIds": [
+        "chatgpt",
+        "claude",
+        "google"
+      ],
+      "description": "Use AI to rethink how you share information and engage with your audience. Explore better ways to attract clients, streamline onboarding, encourage participation and reduce repetitive work, then put your ideas to work. You'll leave with a new resource you can share, experience connecting it to tools you already use, and a repeatable method. No coding experience required.",
+      "speakers": [
+        "rj"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-7",
+      "day": 2,
+      "start": 825,
+      "end": 915,
+      "room": "Longhorn",
+      "level": 2,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Automate Your Team Status System in Airtable Using AI",
+      "interests": [
+        "Workflow Automation",
+        "Operations & Data Systems"
+      ],
+      "tools": "Airtable (free account)",
+      "toolIds": [
+        "airtable"
+      ],
+      "description": "Part 2 of 2. Stop reading every update. Let AI do it. You'll build two AI automations in Airtable: one that sorts every update as On Track, At Risk or Blocked, and one that writes the weekly report and emails it every Friday. Builds on Part 1; if you missed it, you'll get a clean starter base.",
+      "speakers": [
+        "jimmy"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-8",
+      "day": 2,
+      "start": 840,
+      "end": 930,
+      "room": "Chisholm Trail",
+      "level": 3,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "AI Short Drama Production: From Story Concept to Screen",
+      "interests": [
+        "AI Video & Storytelling"
+      ],
+      "tools": "ChatGPT, Gemini/Nano Banana, Higgsfield/Seedance, CapCut",
+      "toolIds": [
+        "chatgpt",
+        "google",
+        "capcut"
+      ],
+      "description": "Learn how to develop original AI-powered mini and micro dramas using a structured, repeatable production workflow: compelling storylines, recurring characters, visual consistency, engaging dialogue, and cliffhangers that keep audiences coming back. You'll leave with a drama concept, a structured episode, and production-ready AI prompts.",
+      "speakers": [
+        "michelle"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-9",
+      "day": 2,
+      "start": 840,
+      "end": 930,
+      "room": "Lone Star",
+      "level": 3,
+      "access": "ICON",
+      "subtype": "Workshop",
+      "title": "Eliminate Poor Prospects to Discover Intentional Clients",
+      "interests": [
+        "Sales & Client Growth",
+        "Workflow Automation"
+      ],
+      "tools": "LLM of choice, GitHub, Netlify, Zapier",
+      "toolIds": [
+        "zapier",
+        "chatgpt"
+      ],
+      "description": "",
+      "speakers": [
+        "staci",
+        "divine"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-10",
+      "day": 2,
+      "start": 930,
+      "end": 1020,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Build Your AI Chief of Staff",
+      "interests": [
+        "AI Assistants & Agents"
+      ],
+      "tools": "ChatGPT, Claude or Gemini (your choice). No integrations required.",
+      "toolIds": [
+        "chatgpt",
+        "claude",
+        "google"
+      ],
+      "description": "Too many requests, shifting deadlines, and too little time to decide what comes first? In this beginner-friendly, hands-on workshop, you'll set up an AI Chief of Staff using an AI assistant of your choice, and use it to organize competing requests into a priorities brief. You'll leave with reusable instructions, a review checklist, and a first priorities brief you can adapt to your own work. No integrations or downloads are required.",
+      "speakers": [
+        "silvana"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-11",
+      "day": 2,
+      "start": 945,
+      "end": 1035,
+      "room": "Longhorn",
+      "level": 2,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Building Your AI Marketing Toolkit",
+      "interests": [
+        "Marketing & Brand Content"
+      ],
+      "tools": "Determined by Meta",
+      "toolIds": [
+        "chatgpt",
+        "claude"
+      ],
+      "description": "",
+      "speakers": [
+        "gibran"
+      ],
+      "company": "META",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-12",
+      "day": 2,
+      "start": 960,
+      "end": 1050,
+      "room": "Chisholm Trail",
+      "level": 3,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Cut the Noise: Move Faster from Information to Action",
+      "interests": [
+        "Operations & Data Systems",
+        "Workflow Automation"
+      ],
+      "tools": "Google Workspace and Gemini (free or paid Google account)",
+      "toolIds": [
+        "google"
+      ],
+      "description": "Put Google Workspace (starring Gemini) to work connecting information, uncovering opportunities and identifying meaningful next steps. Build a repeatable process that helps you spend less time sorting through information and more time acting on it. Bring a laptop and a Google account. No coding experience required.",
+      "speakers": [
+        "rj"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-13",
+      "day": 3,
+      "start": 540,
+      "end": 630,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Muse for Small Business",
+      "interests": [
+        "AI Assistants & Agents",
+        "Marketing & Brand Content"
+      ],
+      "tools": "Muse (Meta AI)",
+      "toolIds": [
+        "muse"
+      ],
+      "description": "",
+      "speakers": [
+        "gibran"
+      ],
+      "company": "META",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-14",
+      "day": 3,
+      "start": 555,
+      "end": 645,
+      "room": "Longhorn",
+      "level": 2,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Make Google's AI Work for Your Business (Not the Other Way Around)",
+      "interests": [
+        "Workflow Automation",
+        "Operations & Data Systems"
+      ],
+      "tools": "Google Workspace Studio, Gemini, Canvas",
+      "toolIds": [
+        "google"
+      ],
+      "description": "",
+      "speakers": [
+        "maria"
+      ],
+      "company": "Grow with Google",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-15",
+      "day": 3,
+      "start": 570,
+      "end": 660,
+      "room": "Chisholm Trail",
+      "level": 3,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "AI Sitcoms for Business: Turn Your Brand Into a Show",
+      "interests": [
+        "AI Video & Storytelling",
+        "Marketing & Brand Content"
+      ],
+      "tools": "ChatGPT, Gemini/Nano Banana, Higgsfield/Seedance, CapCut",
+      "toolIds": [
+        "chatgpt",
+        "google",
+        "capcut"
+      ],
+      "description": "Turn your business into an original AI-powered sitcom that entertains, educates and promotes your products and services. Learn how to create a recurring cast, turn everyday customer situations into storylines, and naturally work your products and services into episodic content.",
+      "speakers": [
+        "michelle"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-16",
+      "day": 3,
+      "start": 660,
+      "end": 750,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Build Your AI Meeting Follow-Up Assistant",
+      "interests": [
+        "AI Assistants & Agents"
+      ],
+      "tools": "ChatGPT, Gemini, Claude or Copilot (your choice)",
+      "toolIds": [
+        "chatgpt",
+        "claude",
+        "google"
+      ],
+      "description": "Build a working AI assistant on the tool of your choice: ChatGPT, Gemini, Claude or Copilot. The assistant turns raw meeting notes into a full follow-up package: flagged items, decisions, action items by owner, key dates, open questions, and a ready-to-send follow-up email. No coding and no technical background required.",
+      "speakers": [
+        "minu"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-17",
+      "day": 3,
+      "start": 675,
+      "end": 765,
+      "room": "Longhorn",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Employ Your AI",
+      "interests": [
+        "AI Assistants & Agents"
+      ],
+      "tools": "ChatGPT or LLM of choice; Apps Built With AI (RAINMAKER App)",
+      "toolIds": [
+        "chatgpt"
+      ],
+      "description": "A live build session, not a lecture. Following step-by-step instruction, every attendee builds their AI Capability Statement, turns it into a working app, and employs an AI agent to complete one real task they have been putting off. Attendees leave with three finished assets in hand: their capability statement, their app, and an AI employee already doing their work.",
+      "speakers": [
+        "omai"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-18",
+      "day": 3,
+      "start": 690,
+      "end": 780,
+      "room": "Chisholm Trail",
+      "level": 3,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Don't Let Your Content Rot: Automate Your Edits in Minutes",
+      "interests": [
+        "AI Video & Storytelling",
+        "Marketing & Brand Content"
+      ],
+      "tools": "Blotato, Claude/ChatGPT Pro, ChatCut",
+      "toolIds": [
+        "claude",
+        "chatgpt"
+      ],
+      "description": "A marketing workshop on setting up an automated AI video editor using ChatGPT Pro, ChatCut and custom design templates. You'll also see how to have your AI post for you with automation and report your stats.",
+      "speakers": [
+        "divine"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-19",
+      "day": 3,
+      "start": 810,
+      "end": 900,
+      "room": "Yellow Rose",
+      "level": 1,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "AI Tools and Strategy for Your Organization",
+      "interests": [
+        "AI Strategy & Planning"
+      ],
+      "tools": "Determined by Meta",
+      "toolIds": [
+        "chatgpt",
+        "claude",
+        "google"
+      ],
+      "description": "",
+      "speakers": [
+        "gibran"
+      ],
+      "company": "META",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-20",
+      "day": 3,
+      "start": 825,
+      "end": 915,
+      "room": "Longhorn",
+      "level": 2,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "From Tool to Traction: Google Business Home",
+      "interests": [
+        "Sales & Client Growth",
+        "Marketing & Brand Content"
+      ],
+      "tools": "Google Business Profile, YouTube, Ads, Analytics",
+      "toolIds": [
+        "google"
+      ],
+      "description": "",
+      "speakers": [
+        "maria"
+      ],
+      "company": "Grow with Google",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-21",
+      "day": 3,
+      "start": 840,
+      "end": 930,
+      "room": "Chisholm Trail",
+      "level": 3,
+      "access": "General Admission",
+      "subtype": "Workshop",
+      "title": "Put AI to Work: Build an Email Automation with Zapier",
+      "interests": [
+        "Workflow Automation",
+        "Sales & Client Growth"
+      ],
+      "tools": "Zapier, Gmail",
+      "toolIds": [
+        "zapier",
+        "google"
+      ],
+      "description": "Turn a familiar email task into a working automation. Using Zapier and Gmail, you'll connect a customer inquiry to an automated response, then test the process from start to finish. You'll leave with a ready-to-use automation, an AI step that saves a suggested reply in Gmail for your review, and a repeatable way to check that each step works.",
+      "speakers": [
+        "staci"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "preview-22",
+      "day": 3,
+      "start": 840,
+      "end": 930,
+      "room": "Lone Star",
+      "level": 3,
+      "access": "ICON",
+      "subtype": "Workshop",
+      "title": "What Opportunities Are You Missing: Build Your Own Radar with Muse",
+      "interests": [
+        "Sales & Client Growth",
+        "AI Assistants & Agents"
+      ],
+      "tools": "LLM of choice, Muse, Sheets, Calendar, Email",
+      "toolIds": [
+        "muse",
+        "google"
+      ],
+      "description": "",
+      "speakers": [
+        "teri"
+      ],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "opening",
+      "day": 1,
+      "start": 720,
+      "end": 840,
+      "room": "Ballroom A",
+      "title": "Opening Ceremony / Keynote",
+      "access": "General Admission",
+      "subtype": "Event",
+      "level": 0,
+      "description": "",
+      "speakers": [],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "masterclass",
+      "day": 1,
+      "start": 870,
+      "end": 960,
+      "room": "Lone Star",
+      "title": "ICON Masterclass with Justin Burns",
+      "access": "ICON",
+      "subtype": "Masterclass",
+      "level": 0,
+      "description": "1.5-hour intensive led by industry authorities.",
+      "speakers": [
+        "justin"
+      ],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "readiness-1",
+      "day": 1,
+      "start": 870,
+      "end": 960,
+      "room": "Ballroom A",
+      "title": "Digital Readiness (Verizon)",
+      "access": "General Admission",
+      "subtype": "Digital Readiness",
+      "level": 0,
+      "description": "",
+      "speakers": [],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "reception",
+      "day": 1,
+      "start": 960,
+      "end": 1050,
+      "room": "Ballroom A",
+      "title": "ICON Reception",
+      "access": "ICON",
+      "subtype": "Reception",
+      "level": 0,
+      "description": "",
+      "speakers": [],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "luncheon-2",
+      "day": 2,
+      "start": 750,
+      "end": 840,
+      "room": "Lone Star",
+      "title": "ICON Luncheon",
+      "access": "ICON",
+      "subtype": "Lunch",
+      "level": 0,
+      "description": "",
+      "speakers": [],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "luncheon-3",
+      "day": 3,
+      "start": 750,
+      "end": 840,
+      "room": "Lone Star",
+      "title": "ICON Luncheon",
+      "access": "ICON",
+      "subtype": "Lunch",
+      "level": 0,
+      "description": "",
+      "speakers": [],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    },
+    {
+      "id": "closing",
+      "day": 3,
+      "start": 960,
+      "end": 1050,
+      "room": "Ballroom B",
+      "title": "Closing Ceremony",
+      "access": "General Admission",
+      "subtype": "Event",
+      "level": 0,
+      "description": "",
+      "speakers": [],
+      "interests": [],
+      "tools": "",
+      "toolIds": [],
+      "company": "",
+      "url": "",
+      "published": true,
+      "secret": false
+    }
+  ],
+  "trainers": [
+    {
+      "id": "gibran",
+      "name": "Gibran Jones",
+      "company": "Meta · Krimson Square Marketing",
+      "bio": "",
+      "position": "",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "teri",
+      "name": "Teri Moten",
+      "company": "",
+      "bio": "",
+      "position": "",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "divine",
+      "name": "Divine Devon",
+      "company": "AI Consultant Pros",
+      "bio": "Divine Devon is an AI Business Trainer, Forward Deployed Trainer and founder of AI Consultant Pros. He teaches business owners and their teams how to use AI in the work they already do, leading hands-on sessions where participants build AI assistants, improve everyday workflows, and learn what to verify before putting AI to work.\n\nThrough his AI Power Leader Path, Divine helps teams start with one real challenge in sales, marketing, operations, or R&D and build a system they can run and improve on their own. His approach is simple: \"We teach. You build.\"",
+      "position": "Continue to be Undeniable",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "maria",
+      "name": "Maria Elena Duron",
+      "company": "Grow with Google",
+      "bio": "",
+      "position": "",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "christina",
+      "name": "Christina Friloux",
+      "company": "Outset Method",
+      "bio": "Christina Friloux is the founder of Outset Method, an AI consultancy that helps businesses improve how work gets done through practical AI adoption, process improvement, and automation.\n\nChristina brings more than 20 years of B2B technology experience spanning technical writing, marketing strategy, demand generation, and global campaigns at companies ranging from angel-backed startups to global enterprises.\n\nA Certified AI Consultant through Innovating with AI and a volunteer with the Austin AI Alliance, Christina believes effective AI adoption starts with understanding how people actually work, not with choosing a tool. Her focus is on making AI a reliable, repeatable part of everyday work rather than another experiment.",
+      "position": "Outset Method, Founder",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "staci",
+      "name": "Staci Williams",
+      "company": "Anchor Group Advisory, LLC",
+      "bio": "Staci Williams is a certified Project Management Professional (PMP®), Certified AI Consultant, and Founder of Anchor Group Advisory, LLC. She helps leaders bring structure to their work, clarify business needs, and understand workflows and processes before determining where AI can help.\n\nWith more than 25 years of experience in banking and financial services, Staci brings a foundation in project leadership, governance, risk, and change management. Her experience leading regulatory and operational initiatives shapes her approach to AI: business needs come first, and human judgment guides the decisions. She also holds a Master of Science in Finance and a Bachelor of Science in Computer Science.\n\nThrough Anchor Group Advisory, Staci works with leaders to understand how work gets done and where AI can responsibly contribute to improving it.",
+      "position": "Clarity before momentum.",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "rj",
+      "name": "Rahgna \"RJ\" Lewis",
+      "company": "RJ Lewis Digital",
+      "bio": "Rahgna J. Lewis (RJ) is an entrepreneur, Organizational Systems Strategist, and self-proclaimed Curious Tinkerer with over 16 years of entrepreneurial experience. Through her operations and systems consulting practice, RJ Lewis Digital, she helps businesses rethink how work gets done by designing practical processes, making better use of technology, and reducing operational friction. Her philosophy is simple: good systems just work.",
+      "position": "Ditch busywork for your best work.",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "michelle",
+      "name": "Michelle Ousley",
+      "company": "Mini Drama Production Studio",
+      "bio": "Michelle Ousley, professionally known as Coach Michelle, is a U.S. Army veteran, former paralegal, entrepreneur, AI educator, digital product creator, and founder of Mini Drama Production Studio.\n\nAs a returning AI ICON trainer, Michelle combines her business experience, technical expertise, and passion for teaching to help entrepreneurs and content creators turn AI into practical creative and income-generating opportunities. She is the creator and producer of several original AI-powered series, including Crown & Curl, The Business Brew, and The Salon Next Door.\n\nHer teaching philosophy is simple: plan with purpose, create with intention, and turn your creativity into opportunity.",
+      "position": "AI Storytelling Strategist | Turning Creative Ideas into Entertainment, Engagement & Business Opportunities",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "minu",
+      "name": "Minu Mohan",
+      "company": "Neural Edge AI",
+      "bio": "Minu Mohan is the founder of Neural Edge AI, an AI transformation advisor, speaker, and trainer based in Austin, Texas. She started her career as a civil engineer, then spent over 20 years leading digital transformation work before launching her own AI consulting practice helping founder-led businesses put AI to work.",
+      "position": "AI Transformation Advisor and founder of Neural Edge AI, helping founder-led SMBs adopt AI with clarity and measurable results.",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "jimmy",
+      "name": "Jimmy Malik",
+      "company": "",
+      "bio": "Jimmy Malik is part strategist, part builder, and all in on making AI approachable. For 20+ years, he has designed systems where people and technology make decisions together, including at Meta and PayPal. Today he helps nonprofits and mid-sized organizations put AI to work in ways their people trust and use. For a national nonprofit, he built an intake form connected to a live Airtable system, replacing manual tracking across 50+ member organizations with automated data flow and real-time dashboards. His belief: AI adoption is a people challenge first.",
+      "position": "Part strategist, part builder, all in on making AI approachable.",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "silvana",
+      "name": "Silvana Pimentel",
+      "company": "AI Your Superpower",
+      "bio": "Silvana Pimentel is a Chief AI Officer, AI consultant, speaker, and founder of AI Your Superpower. She helps leaders and business owners put AI to work on their real priorities, from clearer decisions and more effective workflows to visibility and growth. Drawing on her background in sales strategy and leadership, Silvana teaches with warmth, practical examples, and a focus on what people can use immediately.",
+      "position": "Turn AI into time saved, stronger visibility, and business growth.",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "omai",
+      "name": "Dr. Omai Kofi",
+      "company": "The Board of Literacy",
+      "bio": "Dr. Omai Kofi, Founder, The Board of Literacy; Media Executive Producer, NBC, TLC, TV One, CW33, BET, UAN, Verizon Fios. Founder and Chairwoman, OMAI Inc.; Founder, Make Ai Money. Published author of 16 books, including \"Become an Artificial Intelligence Employer.\" Master Class Speaker and Ambassador, Apps Built With AI Summit.",
+      "position": "STOP USING AI. START EMPLOYING IT.",
+      "avatar": "",
+      "url": ""
+    },
+    {
+      "id": "justin",
+      "name": "Justin Burns",
+      "company": "",
+      "bio": "",
+      "position": "",
+      "avatar": "",
+      "url": ""
+    }
+  ]
+}

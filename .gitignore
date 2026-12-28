@@ -5,3 +5,5 @@ __MACOSX/
 assets/aiicon_favicon.pxd
 assets/attendee_gallery/aiicon-jpeg-files/
 assets/attendee_gallery/aiicon-jpeg-files.zip
+.netlify/
+node_modules/

@@ -1,0 +1,72 @@
+/* Shared AI ICON theme palette: homepage, schedule builder and trainer directory. */
+:root,
+[data-theme="light"] {
+  /* ---- Surfaces ---- */
+  --color-bg: #ffffff;
+  --color-surface: #fbfbfb;
+  --color-surface-2: #f5f6f5;
+  --color-surface-contrast: #f5f6f5;
+  --color-surface-offset: #eef1ef;
+  --color-surface-dynamic: #e7ebe8;
+  --color-divider: #e3e5e3;
+  --color-border: #dbdedc;
+
+  /* ---- Text (deep off-black) ---- */
+  --color-text: #111111;
+  --color-text-muted: #55564f;
+  --color-text-faint: #8b8d87;
+  --color-text-inverse: #ffffff;
+
+  /* ---- Fixed ink surface (always dark, theme-independent — footer, badges, featured cards) ---- */
+  --color-ink: #111111;
+  --color-ink-text: #ffffff;
+  --color-ink-text-muted: color-mix(in oklab, #ffffff 72%, transparent);
+
+  /* ---- Primary Accent (Kelly Green) ---- */
+  --color-primary: #00a83f;
+  --color-primary-hover: #008f36;
+  --color-primary-active: #00762d;
+  --color-primary-highlight: #d6f2e0;
+  --color-primary-shade: #00853f;
+
+  /* ---- Supporting semantic colors ---- */
+  --color-warning: #b3690b;
+  --color-warning-highlight: #f2e2cd;
+  --color-error: #c22b3a;
+  --color-error-highlight: #f3d6d9;
+  --color-success: var(--color-primary);
+  --color-success-highlight: var(--color-primary-highlight);
+  --color-gold: #cf9b1a;
+  --color-gold-highlight: #f2e6c4;
+
+  /* ---- Shadows (tone-matched, cool neutral) ---- */
+  --shadow-sm: 0 1px 2px oklch(0.15 0.01 150 / 0.06);
+  --shadow-md: 0 8px 24px oklch(0.15 0.02 150 / 0.10);
+  --shadow-lg: 0 20px 48px oklch(0.15 0.02 150 / 0.16);
+
+}
+
+/* Dark mode kept minimal/optional per brand (white-bg conversion focus),
+   but provided for system preference + accessibility toggle. */
+[data-theme='dark'] {
+  --color-bg: #0b0d0c;
+  --color-surface: #121513;
+  --color-surface-2: #161917;
+  --color-surface-contrast: #010201;
+  --color-surface-offset: #1b1f1c;
+  --color-surface-dynamic: #232722;
+  --color-divider: #262b26;
+  --color-border: #2e332d;
+  --color-text: #f4f6f4;
+  --color-text-muted: #a9ada6;
+  --color-text-faint: #6f7369;
+  --color-text-inverse: #111111;
+  --color-primary: #21d466;
+  --color-primary-hover: #4ee085;
+  --color-primary-active: #0fae52;
+  --color-primary-highlight: #163523;
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 8px 24px oklch(0 0 0 / 0.4);
+  --shadow-lg: 0 20px 48px oklch(0 0 0 / 0.5);
+}
+
