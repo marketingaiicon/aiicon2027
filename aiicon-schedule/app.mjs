@@ -220,8 +220,7 @@ function lockedCard(s){
 }
 function lockedList(list,standalone=false){
  if(!list?.length)return '';
- const matched=list.filter(s=>s.profileMatch),other=list.filter(s=>!s.profileMatch);
- return '<div class="locked-list'+(standalone?' locked-standalone':'')+'">'+(matched.length?'<h4 class="locked-heading">Recommended, but not included with your ticket</h4>'+matched.map(lockedCard).join(''):'')+(other.length?'<h4 class="locked-heading">'+(standalone?'Other events with ICON or Premier ICON':'Other events not included with your ticket')+'</h4>'+other.map(lockedCard).join(''):'')+'</div>';
+ return '<div class="locked-list'+(standalone?' locked-standalone':'')+'"><h4 class="locked-heading">Recommended, but not included with your ticket</h4>'+list.map(lockedCard).join('')+'</div>';
 }
 function renderPlanItem(item){
  const alternatives=item.day1Swap?[item.day1Swap]:(item.alternatives||[]);
@@ -232,13 +231,14 @@ function renderPlanItem(item){
  return '<section class="choice-group" aria-label="'+attr(selectable?'Choose a '+choiceNoun:'Ticket access')+'">'+(selectable?'<div class="choice-heading"><h4>You have options</h4><p>Choose one '+choiceNoun+' for this time block.</p></div>':'')+slot(item.session,{choice:selectable,preferred:item.preferredId===item.session.id})+(selectable?'<div class="choice-alternatives">'+alternatives.map(s=>alternativeCard(s,item)).join('')+'</div>':'')+lockedList(item.locked)+'</section>';
 }
 function renderPlan(keepFocus=false){
- const focus=keepFocus?focusToken():'';plan=makePlan(data,state,cfg,opts,{lunchOn,choices});
- let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for '+(state.ticket==='ICON'?'an':'a')+' <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the option you prefer. We’ve preselected a recommendation. Later blocks may adjust to avoid conflicts.</p>';
+ const focus=keepFocus?focusToken():'';
  const recommendation=upgradeRecommendation(data,{...state,ticket:selectedTicket||state.ticket},cfg,opts);
  const showRecommendation=recommendation&&state.ticket!==recommendation.ticket;
- if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="'+attr(themeHref('/#register'))+'" target="_top" class="btn">Compare passes</a></div>'+(state.ticket==='GA'?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
+ plan=makePlan(data,state,cfg,opts,{lunchOn,choices,recommendation:showRecommendation?recommendation:null});
+ const hasLocked=plan.some(d=>d.otherLocked.length||d.items.some(i=>i.locked?.length));
+ let h='<div class="plan-heading"><h2 id="result-heading" tabindex="-1">Your personalized schedule</h2><span class="summary-tag">'+plain(ticketName())+' · '+cfg.levels[state.level]+'</span></div><p class="plan-intro">Your plan for '+(state.ticket==='ICON'?'an':'a')+' <strong>'+plain(ticketName())+'</strong> ticket, '+cfg.levels[state.level].toLowerCase()+' level. Where you see <strong>“You have options,”</strong> choose the option you prefer. We’ve preselected a recommendation. Later blocks may adjust to avoid conflicts.</p>';
+ if(showRecommendation)h+='<section class="ticket-fit"><h3>Consider '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+'</h3><p>'+plain(recommendation.reason)+'</p><div class="fit-actions"><button class="btn primary" data-action="preview-ticket" data-target="'+recommendation.ticket+'">Preview '+plain(cfg.tickets.find(t=>t.id===recommendation.ticket).label)+' schedule</button><a href="'+attr(themeHref('/#register'))+'" target="_top" class="btn">Compare passes</a></div>'+(hasLocked?'<p class="ticket-info">'+plain(accessText)+'</p>':'')+'</section>';
  if(state.ticket!==selectedTicket)h+='<div class="note">You’re previewing a different pass. Your original selection has not changed. <button class="btn small" data-action="preview-ticket" data-target="'+attr(selectedTicket)+'">Return to my selected pass</button></div>';
- if(state.ticket==='GA'&&!showRecommendation)h+='<p class="plan-access-info">'+plain(accessText)+'</p>';
  if(state.ticket==='PREMIER')h+='<div class="note gold"><strong>Premier ICON:</strong> you also get two private, 90-minute workshops. Book two Premier trainers or the same trainer twice ('+plain(cfg.premierTrainers.join(', '))+'). Scheduling details will be shared.</div>';
  const lunchEvents=data.sessions.filter(s=>eligible(s,state.ticket)&&isLunch(s)&&[2,3].includes(s.day));
  h+='<div class="toolbar">'+(isIcon(state.ticket)&&lunchEvents.length?'<label class="lunch-control"><input type="checkbox" id="lunch-toggle" '+(lunchOn?'checked':'')+' data-focus="lunch-toggle"><span>Include the ICON Luncheon<small>'+plain(lunchEvents.map(s=>'Day '+s.day+': '+timeRange(s)).join(' · '))+'</small></span></label>':'<span></span>')+'<div class="actions"><button class="btn edit-plan" data-action="edit" data-focus="edit-plan">Edit my answers</button><button class="btn" data-action="print">Print / save as PDF</button><button class="btn" data-action="copy">Copy my plan</button><button class="text-action" data-action="restart">Start over</button><a class="btn" href="'+attr(cfg.schedUrl)+'" target="_blank" rel="noopener noreferrer">Open Sched</a></div></div><div class="days">';
@@ -251,7 +251,7 @@ function renderPlan(keepFocus=false){
   if(!day.items.length)h+='<div class="empty">No events are currently available for this day.</div>';
   h+='</div></section>';
  }
- h+='</div><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the workshops and events you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview schedule links and Digital Playground hours are pending confirmation.':'')+'</p>';
+ h+='</div><div class="legend">'+[['var(--beg)','Beginner'],['var(--int)','Intermediate'],['var(--adv)','Advanced'],['var(--gold-accent)','ICON & Premier ICON'],['var(--event)','Open to all']].filter(([color])=>color!=='var(--gold-accent)'||isIcon(state.ticket)||hasLocked).map(([color,label])=>'<span><i style="background:'+color+'"></i>'+plain(label)+'</span>').join('')+'</div><p class="footnote">Lunch is on your own schedule and depends on the workshops and events you choose. The official schedule is published on Sched and may change.'+(data.source==='preview'?' Preview schedule links and Digital Playground hours are pending confirmation.':'')+'</p>';
  h+=formatPrintPlan(plan,cfg,state,speakerNames);
  $('result').innerHTML=h;restoreFocus(focus);
 }

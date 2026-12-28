@@ -74,15 +74,17 @@ export function score(s,a,c,options){
  if(isReadiness(s)){sc+=c.score.digitalReadiness;why.push('open-to-all Digital Readiness')}
  return {...s,sc,why};
 }
-export function makePlan(data,a,c,options,{lunchOn=true,choices={}}={}){
+export function makePlan(data,a,c,options,{lunchOn=true,choices={},recommendation=a.ticket==='GA'?upgradeRecommendation(data,a,c,options):null}={}){
+ // Locked suggestions are informational, and only accompany an actual upgrade.
+ // The recommendation evaluates an ICON plan, which never generates locked suggestions.
+ const showLocked=a.ticket==='GA'&&['ICON','PREMIER'].includes(recommendation?.ticket);
  const available=data.sessions.filter(s=>eligible(s,a.ticket));
  const days=[];
  for(const day of [1,2,3]){
    const all=available.filter(s=>s.day===day).sort((a,b)=>a.start-b.start||a.end-b.end);
    const items=[],playground=all.filter(isPlayground);
-   const locked=data.sessions.filter(s=>s.day===day&&eligible(s,'ICON')&&!eligible(s,a.ticket)&&!isPlayground(s)).sort((a,b)=>a.start-b.start||a.end-b.end);
-   const matchedLocked=s=>isLeveled(s)&&s.level>0&&Math.abs(s.level-a.level)<=1&&(sessionInterestIds(s,c).some(g=>a.goals.includes(g))||sessionToolIds(s,c).some(t=>a.tools.includes(t)));
-   const markedLocked=locked.map(s=>({...s,profileMatch:matchedLocked(s)}));
+   const matchedLocked=s=>s.id===recommendation?.session||(isLeveled(s)&&s.level>0&&Math.abs(s.level-a.level)<=1&&(sessionInterestIds(s,c).some(g=>a.goals.includes(g))||sessionToolIds(s,c).some(t=>a.tools.includes(t))));
+   const markedLocked=showLocked?data.sessions.filter(s=>s.day===day&&eligible(s,'ICON')&&!eligible(s,a.ticket)&&!isPlayground(s)&&matchedLocked(s)).sort((a,b)=>a.start-b.start||a.end-b.end).map(s=>({...s,profileMatch:true})):[];
    const placedLocked=new Set();
    const attachLocked=list=>{list.forEach(s=>placedLocked.add(s.id));return list};
    if(day===1){

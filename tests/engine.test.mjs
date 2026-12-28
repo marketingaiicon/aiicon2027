@@ -34,12 +34,12 @@ assert.equal(upgradeRecommendation(data,profile('GA',1,['AI Video & Storytelling
 console.log('PASS: curated tools, AI app-building tags and grounded ticket recommendations.');
 // Locked options are display-only metadata, never scheduled items or selectable alternatives.
 const lockedIds=p=>p.flatMap(d=>[...d.otherLocked,...d.items.flatMap(i=>i.locked||[])]).map(s=>s.id);
-const expectedLocked=data.sessions.filter(s=>s.published===true&&!s.secret&&s.access==='ICON').map(s=>s.id).sort();
+const expectedLocked=['preview-22','preview-9'].sort();
 const highFit=profile('GA',3,['Sales & Client Growth','Workflow Automation','AI Assistants & Agents']);
 const lowFit=profile('GA',1,['AI Video & Storytelling','Marketing & Brand Content','AI App Building']);
 for(const a of [highFit,lowFit]){
  const p=makePlan(data,a,c,opts);
- assert.deepEqual(lockedIds(p).sort(),expectedLocked);
+ assert.deepEqual(lockedIds(p).sort(),a.level===3?expectedLocked:[]);
  assert(!list(p).some(s=>s.access==='ICON'));
  for(const d of p)for(const i of d.items){assert(!(i.alternatives||[]).some(s=>s.access==='ICON'));assert(i.day1Swap?.access!=='ICON')}
  const matches=p.flatMap(d=>[...d.otherLocked,...d.items.flatMap(i=>i.locked||[])]).filter(s=>s.profileMatch);
@@ -57,7 +57,11 @@ for(const d of withChoices)for(const i of d.items)if(i.alternatives?.length){
  assert.equal(replaced.session.id,alt.id);assert.equal(replaced.preferredId,i.preferredId);
  check(amended);
 }
-console.log('PASS: locked sessions remain display-only, recommendations respect fit and access, preferred selections persist after a swap.');
+assert.deepEqual(lockedIds(makePlan(data,{...highFit,goals:[],tools:['chatgpt']},c,opts)),[],'tool match alone must not show locked events without an upgrade');
+assert.deepEqual(lockedIds(makePlan(data,{...lowFit,goals:[],privateBuild:true},c,opts)),[],'private workshop upgrade does not imply unrelated locked events');
+assert.deepEqual(lockedIds(makePlan(data,highFit,c,opts,{recommendation:null})),[],'explicitly suppressed upgrade must also suppress locked cards');
+assert(lockedIds(makePlan(data,highFit,c,opts)).includes(upgradeRecommendation(data,highFit,c,opts).session),'the actual upgrade recommendation must appear');
+console.log('PASS: locked sessions appear only for a recommended upgrade and matching workshops, remain display-only, and preferred swaps persist.');
 
 // Regression: the real opening-day masterclass is now named "The Future Is Now"
 // and Sched returns Workshop, rather than Masterclass.
@@ -67,7 +71,7 @@ for(const ticket of ['GA','ICON','PREMIER'])for(const level of [1,2,3]){
  const p=profile(ticket,level,['AI App Building','Workflow Automation','Sales & Client Growth']);
  const plan=makePlan(renamed,p,c,updatedOpts);check(plan);
  if(ticket==='GA'){
-  assert(!list(plan).some(s=>s.id==='renamed-masterclass'));assert(lockedIds(plan).includes('renamed-masterclass'));
+  assert(!list(plan).some(s=>s.id==='renamed-masterclass'));assert(!lockedIds(plan).includes('renamed-masterclass'),'unmatched masterclass must not clutter GA plan');
  }else{
   assert(list(plan).some(s=>s.id==='renamed-masterclass'));
   assert(!list(plan).some(s=>s.subtype==='Digital Readiness'&&s.day===1));
