@@ -72,6 +72,16 @@ assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/list\/descriptions"[^
 assert.match(home,/href="https:\/\/aiicon2027\.sched\.com\/list\/descriptions"[^>]*>View on Sched\.com/);
 const schedule=fs.readFileSync(new URL('../schedule.html',import.meta.url),'utf8');
 assert(schedule.includes('src="'+agenda+'"'));
+for(const html of [home,schedule]){
+ for(const label of ['Full Schedule','Full Sched Agenda']){
+  const link=html.match(new RegExp('<a[^>]*>'+label+'</a>'))?.[0];
+  assert(link?.includes('href="'+agenda+'"')&&link.includes('target="_blank"'),label+' must open Sched descriptions directly');
+ }
+ assert(!html.includes('href="./schedule.html"'));
+}
+const openFull=home.match(/<a[^>]*>Open Full Schedule<\/a>/)?.[0];
+assert(openFull?.includes('href="'+agenda+'"')&&openFull.includes('target="_blank"'));
+
 for(const html of [home,schedule,app,...['../trainers/index.html','../build-your-schedule/index.html'].map(path=>fs.readFileSync(new URL(path,import.meta.url),'utf8'))]){
  assert(!html.includes('https://aiicon2027.sched.com/"'),'Generic agenda must use descriptions view');
  assert(html.includes(agenda));
