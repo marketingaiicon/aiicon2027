@@ -1,9 +1,10 @@
 # AI ICON Website Revision Checklist 
 
-## AI ICON 2028 — Architecture exploration (not a 2027 deliverable)
+## AI ICON 2028 — Planning & architecture exploration (not a 2027 deliverable)
 
 - [ ] Evaluate [EmDash CMS](https://emdashcms.com/) and Astro for the 2028 website: structured trainer/workshop/venue content, editorial workflow, native MCP, and maintainability. Evaluation only; no migration commitment.
 - [ ] Evaluate [Sched Ticket API](https://sched.com/ticketapi) as an integration layer for a first-party attendee journey: assessment, personalized plan, ticket recommendation, checkout, verified payment, ticket assignment, and Sched-managed enrollment. Compare against keeping native Sched registration; confirm API access, ticket/inventory reconciliation, discounts, transfers, refunds, invitations, security, and password-free handoff before choosing an architecture. Do not build a custom checkout for 2027.
+- [ ] Reconsider the START / APPLY / BUILD qualification framework for 2028. Use a capability-based internal trainer/workshop rubric (prerequisite knowledge, problem and implementation complexity, independent decisions, amount of guidance, and tangible learning outcome), not the number of connected apps. A sophisticated single-platform build can be advanced; a guided multi-tool template can be beginner-friendly. Use existing trainer-interest responses to classify workshops; carry the resulting definitions into website content and schedule-builder logic. Preserve a beginner-friendly floor with an intermediate ceiling where appropriate. No 2027 changes.
 - [x] done: Dec 29 Sched support confirmed that attendees must manually select the ticket they want to purchase in native Sched registration (response relayed by RJ). No supported native tier-specific preselection link; keep all three ticket purchase CTAs directed to Sched registration so coupons, payment and registration remain native. No captured Stripe checkout sessions or custom checkout for 2027.
 
 ## 12/28/26 -- Presenter publication hold and Ticket API research
