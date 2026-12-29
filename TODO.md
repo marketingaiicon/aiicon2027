@@ -1,5 +1,11 @@
 # AI ICON Website Revision Checklist 
 
+## AI ICON 2028 — Architecture exploration (not a 2027 deliverable)
+
+- [ ] Evaluate [EmDash CMS](https://emdashcms.com/) and Astro for the 2028 website: structured trainer/workshop/venue content, editorial workflow, native MCP, and maintainability. Evaluation only; no migration commitment.
+- [ ] Evaluate [Sched Ticket API](https://sched.com/ticketapi) as an integration layer for a first-party attendee journey: assessment, personalized plan, ticket recommendation, checkout, verified payment, ticket assignment, and Sched-managed enrollment. Compare against keeping native Sched registration; confirm API access, ticket/inventory reconciliation, discounts, transfers, refunds, invitations, security, and password-free handoff before choosing an architecture. Do not build a custom checkout for 2027.
+- [ ] 2027 follow-up only: ask Sched support whether a permanent, shareable native registration URL can preselect one existing ticket type (GA, ICON, Premier ICON), retain login/guest checkout and discount-code support, and preserve native payment/ticket attribution. Existing official documentation describes selection on the registration screen; the documented direct-ticket link example applies to Eventbrite, not native Sched Stripe ticketing. Keep the current registration URL until a supported native deep link is confirmed. No captured Stripe sessions or changes to live checkout.
+
 ## 12/28/26 -- Presenter publication hold and Ticket API research
 
 - [x] done: Temporarily hide Justin Burns from the AI ICON website's trainer directory and presenter bylines, per RJ. Keep both published Day 1 events (Opening Ceremony/Keynote and The Future Is Now) and their access rules. The server-side public projection removes the held identity on each cache read; verified Sched snapshot and refresh remain unchanged. All local regression tests passed; PR #7 (`c97cd52`) deployed to production `6b3273df6c98a2545445de20`. Verified live Dec 28: directory shows 11 profiles (3 Premier, 8 trainers), and both Day 1 events retain times, access, and workshop description without the held presenter bylines.
